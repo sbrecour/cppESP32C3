@@ -1,1 +1,67 @@
-# cppESP32C3
+# Sturzerkennung – „Hilfe, ich bin gestürzt!“
+
+C++-Projekt für die SemCon (Einführung in C++, WS 2026/27).
+Ein Sensor in einer Puppe erkennt Stürze, der PC schlägt Alarm. Zweimal aufs
+Gerät tippen bricht ab, sonst wird ein (simulierter) Notruf ausgelöst.
+
+> Stand: Planung, noch kein Code.
+
+## Hardware
+
+- ESP32-C3 SuperMini
+- ADXL345 (Beschleunigungssensor, I²C, Messbereich ±16 g)
+
+| ADXL345 | SuperMini |
+|---|---|
+| VCC | 3V3 |
+| GND | GND |
+| SDA | GPIO6 |
+| SCL | GPIO7 |
+| INT1 | GPIO5 |
+
+Nicht GPIO8/9 für I²C nehmen (LED, BOOT-Taste). Im Code `Wire.begin(6, 7)`.
+
+## Aufbau
+
+```
+ADXL345 ──I²C──► ESP32-C3 ──USB──► PC: Erkennung, Alarm, Anzeige, Tests
+```
+
+Der ESP32 schickt nur Textzeilen, die ganze Logik läuft auf dem PC:
+
+| Zeile | Bedeutung |
+|---|---|
+| `M;<millis>;<ax>;<ay>;<az>` | Messwert, 100 Hz, Werte in g |
+| `T;<millis>` | Doppeltippen (Abbruch des Alarms) |
+
+Aufzeichnungen in `data/` haben dasselbe Format.
+
+## Ordner
+
+```
+firmware/       PlatformIO-Projekt (ESP32)
+include/sturz/  Header der Bibliothek
+src/            Bibliothek
+app/            Hauptprogramm
+tests/          Tests (ctest)
+data/           aufgezeichnete Szenarien
+```
+
+## Bauen
+
+Firmware (`firmware/platformio.ini`):
+
+```ini
+board = esp32-c3-devkitm-1
+build_flags =
+    -DARDUINO_USB_MODE=1
+    -DARDUINO_USB_CDC_ON_BOOT=1
+```
+
+PC-Programm:
+
+```bash
+cmake -B build
+cmake --build build
+ctest --test-dir build
+```
