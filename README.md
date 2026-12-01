@@ -6,6 +6,9 @@ Gerät tippen bricht ab, sonst wird ein (simulierter) Notruf ausgelöst.
 
 > Stand: Planung, noch kein Code.
 
+- **Anleitung bis zum Steckbrett-Test:** [geteiltes Dokument](https://claude.ai/artifact/VF2CSYPnMURGRm9Kiv6B5n)
+- **Kontext für Claude Code** (Plan, Entscheidungen, Regeln): [CLAUDE.md](CLAUDE.md)
+
 ## Hardware
 
 - ESP32-C3 SuperMini
