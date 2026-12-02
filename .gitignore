@@ -1,0 +1,15 @@
+# CMake-Ausgabe
+build/
+cmake-build-*/
+
+# PlatformIO
+firmware/.pio/
+
+# Editor (persönlich); Empfehlungen für Erweiterungen dürfen rein
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

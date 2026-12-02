@@ -24,6 +24,10 @@ Gerät tippen bricht ab, sonst wird ein (simulierter) Notruf ausgelöst.
 
 Nicht GPIO8/9 für I²C nehmen (LED, BOOT-Taste). Im Code `Wire.begin(6, 7)`.
 
+![Verdrahtungsplan](docs/verdrahtung.drawio.svg)
+
+Bearbeiten: in VS Code mit der Erweiterung *Draw.io Integration* oder auf [app.diagrams.net](https://app.diagrams.net).
+
 ## Aufbau
 
 ```
@@ -48,7 +52,11 @@ src/            Bibliothek
 app/            Hauptprogramm
 tests/          Tests (ctest)
 data/           aufgezeichnete Szenarien
+hardware/       Gehäuse (CAD, .stl) und Platine
+docs/           Schaltplan, Doku, Poster
 ```
+
+`firmware/` ist ein eigenes PlatformIO-Projekt und gehört nicht zum CMake-Build.
 
 ## Bauen
 

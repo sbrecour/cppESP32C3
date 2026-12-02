@@ -14,6 +14,7 @@ Laut Vorgabe der Lehrveranstaltung ist KI **nur zur Recherche** erlaubt. Der Ein
 
 - **Schritt-für-Schritt-Anleitung bis zum Steckbrett-Test** (geteiltes Dokument, wird live abgehakt): https://claude.ai/artifact/VF2CSYPnMURGRm9Kiv6B5n
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
+- **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
 
 ## Projekt in Kürze
@@ -61,6 +62,20 @@ Zeilenformat (einzige Schnittstelle ESP32 ↔ PC, aufgezeichnete Dateien in `dat
 Geplante Klassen (nur Skizze): `Messquelle` (`SerialSensor`, `DateiQuelle`), `Erkennungsverfahren` (`AufprallErkennung`, `PhasenErkennung`, später `LageErkennung`), `Benachrichtigung` (`BildschirmMeldung`, `Protokoll`, später `Ansage`).
 
 Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 s) → Liegen (~1 g, Lage gekippt). Nach erkanntem Sturz `T`-Zeilen ca. 2 s ignorieren (Nachfedern sieht wie Doppeltippen aus).
+
+## Ordnerstruktur
+
+| Ordner | Inhalt |
+|---|---|
+| `include/sturz/`, `src/` | Bibliothek `sturz` (Header bzw. Quellen), eingebunden als `#include "sturz/..."` |
+| `app/` | Hauptprogramm |
+| `tests/` | Testprogramm (`ctest`) |
+| `firmware/` | eigenes PlatformIO-Projekt, **nicht** Teil des CMake-Builds |
+| `data/` | aufgezeichnete Szenarien im Zeilenformat (für Tests und App) |
+| `hardware/gehaeuse/`, `hardware/platine/` | CAD/.stl fürs Gehäuse, Lochraster-Skizzen |
+| `docs/` | Schaltplan, Doku, Poster |
+
+`build/` und `firmware/.pio/` sind in `.gitignore`. `.gitkeep`-Dateien halten leere Ordner im Repo und können weg, sobald etwas drinliegt.
 
 ## Bewusste Entscheidungen (nicht neu aufrollen ohne Grund)
 
