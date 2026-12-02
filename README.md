@@ -43,6 +43,8 @@ Der ESP32 schickt nur Textzeilen, die ganze Logik läuft auf dem PC:
 
 Aufzeichnungen in `data/` haben dasselbe Format.
 
+Aufbau des PC-Programms (Klassen- und Zustandsdiagramm): [docs/architektur.md](docs/architektur.md)
+
 ## Ordner
 
 ```

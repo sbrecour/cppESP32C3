@@ -59,7 +59,11 @@ Zeilenformat (einzige Schnittstelle ESP32 ↔ PC, aufgezeichnete Dateien in `dat
 | `M;<millis>;<ax>;<ay>;<az>` | Messwert, 100 Hz, Werte in g |
 | `T;<millis>` | Doppeltippen erkannt |
 
-Geplante Klassen (nur Skizze): `Messquelle` (`SerialSensor`, `DateiQuelle`), `Erkennungsverfahren` (`AufprallErkennung`, `PhasenErkennung`, später `LageErkennung`), `Benachrichtigung` (`BildschirmMeldung`, `Protokoll`, später `Ansage`).
+Geplante Klassen (nur Skizze): `Messquelle` (`SerialSensor`, `DateiQuelle`), `Erkennungsverfahren` (`AufprallErkennung`, `PhasenErkennung`, später `LageErkennung`), `Benachrichtigung` (`BildschirmMeldung`, `Protokoll`, später `Ansage`). Vorschlag: Zustandsautomat als eigene Klasse `Alarmablauf` in der Bibliothek (testbar), `main` nur Quelle wählen, Objekte erzeugen, Schleife.
+
+**UML (Klassen- und Zustandsdiagramm, Mermaid):** `docs/architektur.md`. Beim Ändern der Klassen dort mitpflegen.
+
+Hauptschleife: Zeile holen → zerlegen → je nach Zustand reagieren → bei Zustandswechsel alle Benachrichtigungen informieren. Zustände: Überwachen → (Sturz) Countdown 10 s → (`T` nach Sperrzeit) Abgebrochen bzw. (Zeit um) Notruf → zurück auf Überwachen. Zeitbasis = `millis` aus den Zeilen, nicht die PC-Uhr (Dateien verhalten sich wie live, Tests ohne Warten).
 
 Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 s) → Liegen (~1 g, Lage gekippt). Nach erkanntem Sturz `T`-Zeilen ca. 2 s ignorieren (Nachfedern sieht wie Doppeltippen aus).
 
