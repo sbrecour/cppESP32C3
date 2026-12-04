@@ -1,18 +1,28 @@
 #include <Arduino.h>
+#include <Wire.h>
 
-const int LED_PIN = 8;          // blaue LED am SuperMini, active low
+const int SDA_PIN = 6;
+const int SCL_PIN = 7;
 
 void setup() {
     Serial.begin(115200);
-    pinMode(LED_PIN, OUTPUT);
+    Wire.begin(SDA_PIN, SCL_PIN);   // nicht Wire.begin(): das nimmt andere Pins
 }
 
 void loop() {
-    digitalWrite(LED_PIN, LOW);     // LOW = LED an
-    Serial.println("LED an");
-    delay(1000);
+    Serial.println("Suche I2C-Geraete ...");
+    int anzahl = 0;
 
-    digitalWrite(LED_PIN, HIGH);    // HIGH = LED aus
-    Serial.println("LED aus");
-    delay(1000);
+    for (uint8_t adresse = 1; adresse < 127; adresse++) {
+        Wire.beginTransmission(adresse);
+        if (Wire.endTransmission() == 0) {          // 0 = Geraet hat geantwortet
+            Serial.printf("  gefunden: 0x%02X\n", adresse);
+            anzahl++;
+        }
+    }
+
+    if (anzahl == 0) {
+        Serial.println("  kein Geraet gefunden");
+    }
+    delay(3000);                                    // alle 3 s neu suchen
 }
