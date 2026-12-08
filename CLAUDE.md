@@ -39,6 +39,7 @@ Hausnotruf-Demonstrator: Ein Beschleunigungssensor in einer Puppe erkennt Stürz
 | SDA | GPIO6 |
 | SCL | GPIO7 |
 | INT1 | GPIO5 (Double-Tap-Interrupt) |
+| INT2 | GPIO10 (Reserve, derzeit ungenutzt) |
 
 Nicht GPIO8/9 für I²C. Im Code `Wire.begin(6, 7)`.
 
