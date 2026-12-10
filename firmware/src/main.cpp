@@ -7,15 +7,36 @@
 
 const int SDA_PIN = 6;
 const int SCL_PIN = 7;
+const int LED_PIN = 8;              // blaue LED, leuchtet bei LOW
 const char *WLAN_NAME = "Sturzerkennung";
 
 ADXL345_WE adxl(0x53);              // I2C, Adresse 0x53 (SDO an GND)
 AsyncWebServer server(80);          // global: muss nach setup() weiterleben
 AsyncWebSocket ws("/ws");           // WebSocket unter ws://192.168.4.1/ws
 unsigned long letzteSendung = 0;    // millis() der letzten Nachricht an die Browser
+volatile bool ledUmschalten = false; // Merker: gesetzt im Webserver-Task, abgearbeitet in loop()
+bool ledAn = false;
+
+// Laeuft im Task des Webservers, nicht in loop(): nur den Merker setzen,
+// kein delay, keine LED, kein Senden.
+void wsEreignis(AsyncWebSocket *server, AsyncWebSocketClient *client,
+                AwsEventType typ, void *arg, uint8_t *data, size_t len) {
+    if (typ != WS_EVT_DATA) {
+        return;
+    }
+    AwsFrameInfo *info = (AwsFrameInfo *)arg;
+    // nur vollstaendige Textnachrichten in einem Stueck
+    bool ganzeTextNachricht = info->final && info->index == 0
+                              && info->len == len && info->opcode == WS_TEXT;
+    if (ganzeTextNachricht && len == 3 && memcmp(data, "led", 3) == 0) {
+        ledUmschalten = true;
+    }
+}
 
 void setup() {
     Serial.begin(115200);
+    pinMode(LED_PIN, OUTPUT);
+    digitalWrite(LED_PIN, HIGH);    // HIGH = aus
     delay(2000);                    // USB-CDC: Zeit, bis der Monitor verbunden ist
 
     WiFi.mode(WIFI_AP);
@@ -28,6 +49,7 @@ void setup() {
     }
 
     if (LittleFS.begin()) {
+        ws.onEvent(wsEreignis);
         server.addHandler(&ws);     // vor serveStatic, sonst faengt das "/ws" ab
         // "/" im Browser = Wurzel von LittleFS, ohne Dateiname -> index.html
         server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
@@ -59,6 +81,12 @@ void loop() {
     if (millis() - letzteSendung >= 1000) {     // einmal pro Sekunde
         letzteSendung = millis();
         ws.textAll(String(millis() / 1000));    // Sekunden seit Start an alle Browser
+    }
+    if (ledUmschalten) {
+        ledUmschalten = false;
+        ledAn = !ledAn;
+        digitalWrite(LED_PIN, ledAn ? LOW : HIGH);
+        ws.textAll(ledAn ? "led:an" : "led:aus");   // Rueckmeldung an alle Browser
     }
     ws.cleanupClients();            // getrennte Browser aufraeumen
     delay(100);                     // 10 Werte pro Sekunde

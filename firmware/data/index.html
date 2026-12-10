@@ -10,21 +10,34 @@
     <p>Die Seite kommt aus dem Flash des ESP32 (LittleFS).</p>
     <p>Sekunden seit Start: <span id="zaehler">nicht verbunden</span></p>
     <p>Verbindung: <span id="status">getrennt</span></p>
+    <p><button id="ledKnopf">LED umschalten</button> LED: <span id="led">?</span></p>
     <script>
         const zaehlerFeld = document.getElementById("zaehler");
         const statusFeld = document.getElementById("status");
+        const ledFeld = document.getElementById("led");
+        let ws = null;                  // aussen, damit der Knopf senden kann
 
         // Baut die WebSocket-Verbindung auf. Bricht sie ab (z. B. ESP neu gestartet),
         // ruft sich die Funktion nach 2 s selbst wieder auf, bis der ESP wieder da ist.
         function verbinden() {
-            const ws = new WebSocket("ws://" + location.host + "/ws");   // location.host = 192.168.4.1
+            ws = new WebSocket("ws://" + location.host + "/ws");   // location.host = 192.168.4.1
             ws.onopen = () => { statusFeld.textContent = "verbunden"; };
-            ws.onmessage = (e) => { zaehlerFeld.textContent = e.data; };
+            ws.onmessage = (e) => {
+                if (e.data.startsWith("led:")) {
+                    ledFeld.textContent = e.data.substring(4);   // "an" oder "aus"
+                } else {
+                    zaehlerFeld.textContent = e.data;
+                }
+            };
             ws.onclose = () => {
                 statusFeld.textContent = "getrennt";
                 setTimeout(verbinden, 2000);
             };
         }
+
+        document.getElementById("ledKnopf").onclick = () => {
+            if (ws && ws.readyState === WebSocket.OPEN) { ws.send("led"); }
+        };
 
         verbinden();
     </script>
