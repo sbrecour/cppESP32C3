@@ -11,6 +11,8 @@ const char *WLAN_NAME = "Sturzerkennung";
 
 ADXL345_WE adxl(0x53);              // I2C, Adresse 0x53 (SDO an GND)
 AsyncWebServer server(80);          // global: muss nach setup() weiterleben
+AsyncWebSocket ws("/ws");           // WebSocket unter ws://192.168.4.1/ws
+unsigned long letzteSendung = 0;    // millis() der letzten Nachricht an die Browser
 
 void setup() {
     Serial.begin(115200);
@@ -26,6 +28,7 @@ void setup() {
     }
 
     if (LittleFS.begin()) {
+        server.addHandler(&ws);     // vor serveStatic, sonst faengt das "/ws" ab
         // "/" im Browser = Wurzel von LittleFS, ohne Dateiname -> index.html
         server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
         server.onNotFound([](AsyncWebServerRequest *request) {
@@ -52,5 +55,11 @@ void loop() {
     } else {
         Serial.println("Lesefehler");
     }
+
+    if (millis() - letzteSendung >= 1000) {     // einmal pro Sekunde
+        letzteSendung = millis();
+        ws.textAll(String(millis() / 1000));    // Sekunden seit Start an alle Browser
+    }
+    ws.cleanupClients();            // getrennte Browser aufraeumen
     delay(100);                     // 10 Werte pro Sekunde
 }
