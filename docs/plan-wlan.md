@@ -164,7 +164,7 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 
 | Risiko | Was wir tun |
 |---|---|
-| WLAN-Antenne des SuperMini schwach (bei manchen Chargen bekannt) | **früh** in Schritt 2 testen; oft hilft eine *niedrigere* Sendeleistung (`WiFi.setTxPower`) |
+| WLAN-Antenne des SuperMini schwach (bei manchen Chargen bekannt) | **Bei unserem Board bestätigt (10.12.2026):** Bei voller Sendeleistung war das WLAN am Laptop daneben nicht sichtbar, mit `WiFi.setTxPower(WIFI_POWER_8_5dBm)` sofort (Signal 82 %). Reichweite mit 8,5 dBm: bis ca. 4 m um −40 dBm, ab 4 m um −70 dBm (knapp). Mit 11 dBm über 4 m schlechter, also bleibt 8,5 dBm. Am Stand Tablet nah an die Puppe. |
 | Foyer voller Handys, 2,4-GHz-Band überfüllt | vorher vor Ort testen; Handy/Tablet nah an die Puppe |
 | Accesspoint lässt nur 4 Geräte gleichzeitig zu | bei `softAP` auf bis zu 10 erhöhen; ein festes Tablet als Hauptanzeige |
 | Kein Ton ohne Berührung | „Start“-Knopf auf der Webseite |
