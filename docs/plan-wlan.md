@@ -141,6 +141,30 @@ Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
 - In der **Interrupt-Routine** nur ein Merker-Flag setzen (als `volatile` markiert), sonst nichts. Kein I²C, kein Senden.
 - Der Webserver ruft seine Funktionen in einem **anderen Task** auf als `loop()`. Kommt „Reset“ von der Webseite, auch dort nur ein Flag setzen und in `loop()` reagieren.
 
+### Nachrichten über den WebSocket (abgestimmt 10.12.2026)
+
+Adresse: `ws://` + Adresse der Seite + `/ws` (also `ws://192.168.4.1/ws`). Die Seite trägt die IP nicht fest ein, sondern nimmt `location.host`.
+
+**ESP → Browser** (JSON, eine Nachricht pro Zustandswechsel, an alle Browser):
+
+| Nachricht | Bedeutung | Anzeige auf der Seite |
+|---|---|---|
+| `{"zustand":"ueberwachen"}` | alles normal | „Alles in Ordnung“ |
+| `{"zustand":"countdown","rest_ms":7300}` | Sturz erkannt, noch `rest_ms` Millisekunden bis zum Notruf | „Sturz erkannt! 8“, zählt **selbst** herunter |
+| `{"zustand":"notruf"}` | Zeit abgelaufen, Notruf (simuliert) | „Notruf ausgelöst!“ |
+| `{"zustand":"abgebrochen"}` | Doppeltippen: „Mir geht's gut“ | „Abgebrochen: Mir geht es gut“ |
+
+- Der ESP sendet nur bei einem Wechsel, nicht jede Sekunde. Beim Countdown schickt er einmal die Restzeit, die Seite zählt damit lokal (hängt eine Nachricht kurz, stimmt die Anzeige trotzdem).
+- Verbindet sich ein neuer Browser, schickt der ESP den aktuellen Stand sofort (beim Countdown mit der dann noch übrigen Restzeit).
+
+**Browser → ESP** (reiner Text):
+
+| Nachricht | Wirkung |
+|---|---|
+| `reset` | zurück auf „ueberwachen“ (Knopf „Reset“) |
+
+Neue Zustände oder Felder nur gemeinsam ändern: ESP (`zustandSenden()` in `firmware/src/main.cpp`, später `WebMeldung`) und Seite (`zeigen()` in `firmware/data/index.html`) müssen zusammenpassen.
+
 ## 6. Reihenfolge (mit Prüfpunkten)
 
 | # | Schritt | Fertig, wenn … |

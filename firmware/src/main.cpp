@@ -7,20 +7,48 @@
 
 const int SDA_PIN = 6;
 const int SCL_PIN = 7;
-const int LED_PIN = 8;              // blaue LED, leuchtet bei LOW
 const char *WLAN_NAME = "Sturzerkennung";
 
 ADXL345_WE adxl(0x53);              // I2C, Adresse 0x53 (SDO an GND)
 AsyncWebServer server(80);          // global: muss nach setup() weiterleben
 AsyncWebSocket ws("/ws");           // WebSocket unter ws://192.168.4.1/ws
-unsigned long letzteSendung = 0;    // millis() der letzten Nachricht an die Browser
-volatile bool ledUmschalten = false; // Merker: gesetzt im Webserver-Task, abgearbeitet in loop()
-bool ledAn = false;
 
-// Laeuft im Task des Webservers, nicht in loop(): nur den Merker setzen,
-// kein delay, keine LED, kein Senden.
+// Merker: gesetzt im Webserver-Task, abgearbeitet in loop()
+volatile bool neuerClient = false;
+volatile bool resetGedrueckt = false;
+
+// Demo-Ablauf (wird spaeter durch Alarmablauf aus der Bibliothek ersetzt)
+const char *ZUSTAENDE[] = {"ueberwachen", "countdown", "notruf", "abgebrochen"};
+const unsigned long DAUER_MS[] = {5000, 10000, 5000, 5000};
+const int ANZAHL_ZUSTAENDE = 4;
+const int COUNTDOWN = 1;            // Index von "countdown"
+int zustand = 0;
+unsigned long zustandSeit = 0;      // millis() beim letzten Zustandswechsel
+
+// Schickt den aktuellen Zustand als JSON an alle Browser, z. B.
+// {"zustand":"notruf"} oder {"zustand":"countdown","rest_ms":7300}.
+// Beim Countdown nur die Restzeit, herunterzaehlen tut die Seite selbst.
+void zustandSenden(unsigned long jetzt) {
+    char nachricht[64];
+    if (zustand == COUNTDOWN) {
+        unsigned long rest = DAUER_MS[COUNTDOWN] - (jetzt - zustandSeit);
+        snprintf(nachricht, sizeof(nachricht),
+                 "{\"zustand\":\"countdown\",\"rest_ms\":%lu}", rest);
+    } else {
+        snprintf(nachricht, sizeof(nachricht),
+                 "{\"zustand\":\"%s\"}", ZUSTAENDE[zustand]);
+    }
+    ws.textAll(nachricht);
+}
+
+// Laeuft im Task des Webservers, nicht in loop(): nur Merker setzen,
+// kein delay, kein Senden.
 void wsEreignis(AsyncWebSocket *server, AsyncWebSocketClient *client,
                 AwsEventType typ, void *arg, uint8_t *data, size_t len) {
+    if (typ == WS_EVT_CONNECT) {
+        neuerClient = true;         // loop() schickt den aktuellen Zustand
+        return;
+    }
     if (typ != WS_EVT_DATA) {
         return;
     }
@@ -28,19 +56,17 @@ void wsEreignis(AsyncWebSocket *server, AsyncWebSocketClient *client,
     // nur vollstaendige Textnachrichten in einem Stueck
     bool ganzeTextNachricht = info->final && info->index == 0
                               && info->len == len && info->opcode == WS_TEXT;
-    if (ganzeTextNachricht && len == 3 && memcmp(data, "led", 3) == 0) {
-        ledUmschalten = true;
+    if (ganzeTextNachricht && len == 5 && memcmp(data, "reset", 5) == 0) {
+        resetGedrueckt = true;
     }
 }
 
 void setup() {
     Serial.begin(115200);
-    pinMode(LED_PIN, OUTPUT);
-    digitalWrite(LED_PIN, HIGH);    // HIGH = aus
     delay(2000);                    // USB-CDC: Zeit, bis der Monitor verbunden ist
 
     WiFi.mode(WIFI_AP);
-    if (WiFi.softAP(WLAN_NAME)) {   // offenes Netz ohne Passwort
+    if (WiFi.softAP(WLAN_NAME, nullptr, 1, 0, 8)) {  // offen, Kanal 1, sichtbar, bis zu 8 Geraete
         WiFi.setTxPower(WIFI_POWER_8_5dBm);  // SuperMini-Antenne: volle Leistung unsichtbar, 11 dBm schlechter
         Serial.print("Accesspoint laeuft, IP: ");
         Serial.println(WiFi.softAPIP());
@@ -68,6 +94,8 @@ void setup() {
     }
     adxl.setRange(ADXL345_RANGE_16G);           // Messbereich +-16 g
     adxl.setDataRate(ADXL345_DATA_RATE_100);    // Sensor misst intern mit 100 Hz
+
+    zustandSeit = millis();
 }
 
 void loop() {
@@ -78,15 +106,25 @@ void loop() {
         Serial.println("Lesefehler");
     }
 
-    if (millis() - letzteSendung >= 1000) {     // einmal pro Sekunde
-        letzteSendung = millis();
-        ws.textAll(String(millis() / 1000));    // Sekunden seit Start an alle Browser
+    unsigned long jetzt = millis();
+    bool senden = false;            // nur bei Zustandswechsel senden, nicht dauernd
+    if (resetGedrueckt) {
+        resetGedrueckt = false;
+        zustand = 0;
+        zustandSeit = jetzt;
+        senden = true;
     }
-    if (ledUmschalten) {
-        ledUmschalten = false;
-        ledAn = !ledAn;
-        digitalWrite(LED_PIN, ledAn ? LOW : HIGH);
-        ws.textAll(ledAn ? "led:an" : "led:aus");   // Rueckmeldung an alle Browser
+    if (jetzt - zustandSeit >= DAUER_MS[zustand]) {
+        zustand = (zustand + 1) % ANZAHL_ZUSTAENDE;
+        zustandSeit = jetzt;
+        senden = true;
+    }
+    if (neuerClient) {
+        neuerClient = false;
+        senden = true;              // alle bekommen den Stand noch einmal, schadet nicht
+    }
+    if (senden) {
+        zustandSenden(jetzt);
     }
     ws.cleanupClients();            // getrennte Browser aufraeumen
     delay(100);                     // 10 Werte pro Sekunde

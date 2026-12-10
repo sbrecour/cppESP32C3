@@ -4,39 +4,61 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Sturzerkennung</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; margin: 2em; }
+        #anzeige { font-size: 2em; margin: 1em 0; }
+    </style>
 </head>
 <body>
     <h1>Sturzerkennung</h1>
-    <p>Die Seite kommt aus dem Flash des ESP32 (LittleFS).</p>
-    <p>Sekunden seit Start: <span id="zaehler">nicht verbunden</span></p>
     <p>Verbindung: <span id="status">getrennt</span></p>
-    <p><button id="ledKnopf">LED umschalten</button> LED: <span id="led">?</span></p>
+    <div id="anzeige">–</div>
+    <button id="resetKnopf">Reset</button>
     <script>
-        const zaehlerFeld = document.getElementById("zaehler");
         const statusFeld = document.getElementById("status");
-        const ledFeld = document.getElementById("led");
+        const anzeige = document.getElementById("anzeige");
         let ws = null;                  // aussen, damit der Knopf senden kann
+        let countdownTimer = null;
+
+        const TEXTE = {
+            ueberwachen: "Alles in Ordnung",
+            abgebrochen: "Abgebrochen: Mir geht es gut",
+            notruf: "Notruf ausgelöst!"
+        };
+
+        // Zeigt die verbleibenden Sekunden bis zum Zeitpunkt ende (Date.now()-Zeit).
+        function countdownAnzeigen(ende) {
+            const sekunden = Math.max(0, Math.ceil((ende - Date.now()) / 1000));
+            anzeige.textContent = "Sturz erkannt! " + sekunden;
+        }
+
+        // Wertet eine JSON-Nachricht vom ESP aus, z. B. {"zustand":"countdown","rest_ms":7300}.
+        // Beim Countdown zaehlt die Seite selbst herunter, der ESP schickt nur Wechsel.
+        function zeigen(nachricht) {
+            clearInterval(countdownTimer);
+            if (nachricht.zustand === "countdown") {
+                const ende = Date.now() + nachricht.rest_ms;
+                countdownAnzeigen(ende);
+                countdownTimer = setInterval(() => countdownAnzeigen(ende), 200);
+            } else {
+                anzeige.textContent = TEXTE[nachricht.zustand] || nachricht.zustand;
+            }
+        }
 
         // Baut die WebSocket-Verbindung auf. Bricht sie ab (z. B. ESP neu gestartet),
         // ruft sich die Funktion nach 2 s selbst wieder auf, bis der ESP wieder da ist.
         function verbinden() {
             ws = new WebSocket("ws://" + location.host + "/ws");   // location.host = 192.168.4.1
             ws.onopen = () => { statusFeld.textContent = "verbunden"; };
-            ws.onmessage = (e) => {
-                if (e.data.startsWith("led:")) {
-                    ledFeld.textContent = e.data.substring(4);   // "an" oder "aus"
-                } else {
-                    zaehlerFeld.textContent = e.data;
-                }
-            };
+            ws.onmessage = (e) => { zeigen(JSON.parse(e.data)); };
             ws.onclose = () => {
                 statusFeld.textContent = "getrennt";
                 setTimeout(verbinden, 2000);
             };
         }
 
-        document.getElementById("ledKnopf").onclick = () => {
-            if (ws && ws.readyState === WebSocket.OPEN) { ws.send("led"); }
+        document.getElementById("resetKnopf").onclick = () => {
+            if (ws && ws.readyState === WebSocket.OPEN) { ws.send("reset"); }
         };
 
         verbinden();
