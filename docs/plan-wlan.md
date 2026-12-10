@@ -114,7 +114,7 @@ Damit das klappt, gelten drei Regeln für die Bibliothek:
 
 1. **Kein Arduino darin:** kein `#include <Arduino.h>`, kein `millis()`, `Serial` oder `Wire`. Die Zeit wird von außen übergeben.
 2. **Klassen, die Arduino brauchen**, liegen in `firmware/src/`: `SensorQuelle` (liest den ADXL345) und `WebMeldung` (schickt an den Browser). Sie erben von unseren abstrakten Klassen `Messquelle` bzw. `Benachrichtigung`.
-3. **Gleicher C++-Standard auf beiden Seiten: C++17.** Achtung: Das ESP32-Arduino-Paket nimmt standardmäßig C++11, dort fehlen `std::make_unique` und `std::optional`. In `platformio.ini` umstellen: `build_unflags = -std=gnu++11` und bei `build_flags` `-std=gnu++17` ergänzen. In CMake `CMAKE_CXX_STANDARD 17`.
+3. **Die Bibliothek ist C++17.** Auf dem PC stellt CMake das ein (`CMAKE_CXX_STANDARD 17`). Die Firmware baut mit der Plattform `espressif32` 9.0.0 (Arduino-Core 4.0) ohnehin mit C++20 (`-std=gnu++2a`, geprüft am 10.12.2026 mit `pio run -v`). C++17-Code läuft dort also, `platformio.ini` braucht keine Einstellung. Umgekehrt baut C++20-Code, der nur auf dem ESP getestet wurde, auf dem PC nicht. Die PC-Tests fallen dann auf.
 
 **Noch offen:** Wie PlatformIO die Bibliothek findet. Eine Möglichkeit ist `lib_deps = symlink://<pfad>`. Am saubersten wäre ein eigener Ordner für die Bibliothek, den CMake und PlatformIO beide einbinden. Das entscheiden wir, bevor die ersten Dateien angelegt werden.
 
@@ -151,7 +151,7 @@ Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
 | 4 | PC: CMake-Gerüst, Zeile zerlegen + erster Test | `ctest` läuft grün |
 | 5 | PC: `DateiQuelle`, `AufprallErkennung`, `Alarmablauf` + Tests | Tests mit Dateien aus `data/` grün |
 | 6 | Daten aufzeichnen | ein paar Dateien in `data/`: Sturz, Hinsetzen, Hüpfen … |
-| 7 | Bibliothek in die Firmware einbinden (C++17!) | Firmware baut mit der Bibliothek |
+| 7 | Bibliothek in die Firmware einbinden | Firmware baut mit der Bibliothek |
 | 8 | `SensorQuelle`, `WebMeldung` | Puppe fällt → Webseite zeigt Countdown |
 | 9 | Doppeltippen per Interrupt | Antippen bricht den Countdown ab |
 | 10 | Webseite fertig: Ton/Sprache, Start-/Reset-Knopf, Optik | Ablauf am Handy komplett |
@@ -184,7 +184,7 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 |---|---|
 | `firmware/data/` | Webseite: `index.html` (evtl. plus `.css`, `.js`, Audiodatei) |
 | `firmware/src/` | `setup()`/`loop()`, `SensorQuelle`, `WebMeldung` |
-| `firmware/platformio.ini` | zusätzlich: `board_build.filesystem = littlefs`, C++17, Webserver-Bibliotheken, Bibliothek `sturz` |
+| `firmware/platformio.ini` | zusätzlich: `board_build.filesystem = littlefs`, Webserver-Bibliotheken (erledigt), später die Bibliothek `sturz` |
 | Bibliothek, Tests, CMake | wie bisher (`include/sturz/`, `src/`, `tests/`), evtl. später in einen eigenen Ordner verschoben |
 
 ## Glossar
