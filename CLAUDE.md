@@ -2,14 +2,15 @@
 
 Kontext für Claude Code. Gilt für alle im Team (Cedric unter Linux, Svea unter Windows).
 
-## Wichtigste Regel: keinen Projektcode schreiben
+## Wichtigste Regel: keine ganzen Funktionen oder Gerüste schreiben
 
-Laut Vorgabe der Lehrveranstaltung ist KI **nur zur Recherche** erlaubt. Der Einsatz wird in der Doku offengelegt, die Prompts kommen in den Anhang.
+Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der KI-Einsatz wird in der Doku offengelegt, die Prompts kommen in den Anhang.
 
-- **Keinen Code für dieses Projekt schreiben oder vervollständigen**, weder Firmware noch PC-Programm noch Tests. Auch keine „Beispiel-Implementierung“ unserer Klassen.
-- Erlaubt: Konzepte erklären, Fehlermeldungen erklären, auf Doku und Beispiele verweisen, Konfiguration (`platformio.ini`, `CMakeLists.txt`-Aufbau) erklären, Notizen und Pläne pflegen.
-- Bei Fehlersuche: sagen, **wo** und **warum** der Fehler liegt, nicht den korrigierten Code liefern.
-- **Ausnahme (Entscheidung Cedric, 02.12.2026, erweitert 10.12.2026):** In der Anleitung (geteiltes Dokument) dürfen Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Entweder im Tab „Lösungen“ oder direkt im jeweiligen Tab am Ende des Schritts, dann zugeklappt (z. B. Tab „ESP: WLAN-Gerüst“). Wo Lösungen stehen, steht ein KI-Hinweis. Code wird **nie direkt in Projektdateien** (`firmware/src/`, `src/`, `app/`, `tests/`) geschrieben, das machen wir selbst.
+- **Erlaubt in Projektdateien** (`firmware/src/`, `src/`, `app/`, `tests/`): kleine Code-Stücke direkt einfügen oder ändern, z. B. einzelne Zeilen, ein paar Zeilen innerhalb einer bestehenden Funktion, Korrekturen bei der Fehlersuche, `#include`s, Konstanten.
+- **Nicht erlaubt:** ganze Funktionen, ganze Klassen, ganze Dateien oder Code-Gerüste (z. B. eine komplette `main.cpp` mit `setup()`/`loop()`) schreiben oder vervollständigen. Die Struktur und die Funktionen schreiben wir selbst.
+- Im Zweifel (wird das schon eine ganze Funktion?): fragen, statt zu schreiben.
+- Weiterhin erlaubt: Konzepte und Fehlermeldungen erklären, auf Doku und Beispiele verweisen, Konfiguration (`platformio.ini`, `CMakeLists.txt`) erklären und anpassen, Notizen und Pläne pflegen, bauen, hochladen und testen.
+- **Ausnahme Anleitung (Entscheidung Cedric, 02.12.2026, erweitert 10.12.2026):** Im geteilten Dokument dürfen vollständige Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Entweder im Tab „Lösungen“ oder direkt im jeweiligen Tab am Ende des Schritts, dann zugeklappt (z. B. Tab „ESP: WLAN-Gerüst“). Wo Lösungen stehen, steht ein KI-Hinweis. Diese Lösungen tippen wir selbst in die Projektdateien, sie werden nicht von der KI dorthin kopiert.
 
 ## Wo was liegt
 
