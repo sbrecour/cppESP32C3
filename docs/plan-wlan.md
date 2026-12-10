@@ -1,0 +1,207 @@
+# Plan: ESP32 als WLAN-Accesspoint mit Webseite
+
+Stand: 10.12.2026. Anlass: Input vom Prof. Dieser Plan ist für Einsteiger geschrieben. Fachbegriffe stehen ganz unten im [Glossar](#glossar).
+
+> **Kurz gesagt:** Die Puppe braucht kein Kabel zum PC mehr. Der ESP32 in der Puppe macht sein eigenes WLAN auf. Besucher verbinden ihr Handy damit und sehen auf einer Webseite, ob ein Sturz erkannt wurde, den Countdown und den Notruf.
+
+---
+
+## 1. Was ändert sich gegenüber dem alten Plan?
+
+| | Alter Plan | Neuer Plan |
+|---|---|---|
+| Wo läuft die Sturzerkennung? | auf dem PC | **auf dem ESP32** |
+| Verbindung Puppe ↔ Anzeige | USB-Kabel | **WLAN** (eigenes Netz des ESP32) |
+| Anzeige und Ton | PC-Programm | **Webseite** im Browser (Handy, Tablet, Laptop) |
+| Stromversorgung am Stand | USB vom PC | USB-Netzteil oder **Powerbank** (beim Prof klären) |
+| Rolle des PC | Hauptprogramm | nur noch **Entwickeln und Testen** |
+
+Gleich bleiben: Hardware und Verdrahtung, die Klassenidee (Erkennung, Alarmablauf, Benachrichtigungen) und das Zeilenformat für aufgezeichnete Daten.
+
+## 2. Wie es am Stand aussieht
+
+```
+        Puppe                                         Besucher
+┌──────────────────────────┐                  ┌──────────────────────┐
+│ ADXL345 (Sensor)         │                  │ Handy / Tablet       │
+│    │ Kabel (I²C)         │      WLAN        │                      │
+│ ESP32-C3                 │ ───────────────► │ Browser zeigt:       │
+│  - misst 100× pro Sek.   │  „Sturzerkennung“│  „Alles ok“          │
+│  - erkennt Sturz         │  192.168.4.1     │  „Sturz! 10…9…8…“    │
+│  - zählt Countdown       │ ◄─────────────── │  „Notruf ausgelöst“  │
+│  - liefert Webseite aus  │  Reset-Knopf     │  + Sprachansage      │
+└──────────────────────────┘                  └──────────────────────┘
+   Strom: Powerbank oder USB-Netzteil
+```
+
+1. Der Besucher verbindet sein Handy mit dem WLAN „Sturzerkennung“.
+2. Er öffnet `192.168.4.1` im Browser (oder die Seite geht von selbst auf, siehe „Captive Portal“).
+3. Er tippt auf „Start“. Ohne diese Berührung spielt der Browser keinen Ton ab.
+4. Die Puppe fällt, und auf dem Handy erscheinen Countdown und Ansage.
+5. Wird zweimal auf die Puppe getippt, wird abgebrochen. Sonst kommt nach 10 s „Notruf ausgelöst“.
+
+## 3. Die Bausteine: wer macht was?
+
+### Was **wir selbst schreiben**
+
+| Baustein | Sprache | Was er tut |
+|---|---|---|
+| **Bibliothek `sturz`** | C++ (Standard) | das Herz: Sturz erkennen, Zustände (Überwachen → Countdown → Abgebrochen/Notruf), Countdown und Sperrzeit |
+| **Tests** | C++ (Standard) | prüfen die Bibliothek auf dem PC mit aufgezeichneten Dateien aus `data/` |
+| **Firmware** | C++ (Arduino) | verbindet alles auf dem ESP32: Sensor lesen → Bibliothek → Webseite |
+| **Webseite** | HTML, CSS, JavaScript | Anzeige, Countdown, Ton, Knöpfe |
+| *evtl.* **PC-App** | C++ (Standard) | spielt eine aufgezeichnete Datei ab und zeigt, was die Erkennung daraus macht (nur falls der Prof eine App im CMake verlangt) |
+| **Konfiguration** | CMake, `platformio.ini` | sagt den Werkzeugen, was wie gebaut wird |
+
+### Was **fertige Bibliotheken** erledigen (wir rufen sie nur auf)
+
+| Aufgabe | Bibliothek | Woher |
+|---|---|---|
+| Mit dem Sensor reden (I²C) | `Wire` | im ESP32-Arduino-Paket enthalten |
+| Sensor einstellen und auslesen, Doppeltippen im Sensor | `wollewald/ADXL345_WE` | steht schon in `platformio.ini` |
+| Eigenes WLAN aufmachen | `WiFi` | enthalten |
+| Webseite ausliefern, WebSocket | `ESP32Async/ESPAsyncWebServer` (+ `ESP32Async/AsyncTCP`) | neu in `lib_deps` eintragen |
+| Dateien (Webseite) im Flash speichern | `LittleFS` | enthalten |
+| *optional:* Seite öffnet sich beim Verbinden von selbst | `DNSServer` | enthalten |
+| Im Browser: Verbindung, Sprachausgabe | `WebSocket`, `speechSynthesis` | im Browser eingebaut |
+
+**Faustregel:** Alles, was **entscheidet** (Ist das ein Sturz? Welcher Zustand? Was wird angezeigt?), schreiben wir selbst. Alles, was nur **transportiert** (Bytes über I²C, WLAN, HTTP), kommt aus Bibliotheken.
+
+### Wie viel davon ist C++?
+
+| Eigener Code | Sprache | Zeilen (grob geschätzt) |
+|---|---|---|
+| Bibliothek `sturz` | C++ | 400–700 |
+| Tests | C++ | 200–400 |
+| Firmware | C++ | 150–250 |
+| *evtl.* PC-App | C++ | 50–100 |
+| Webseite | HTML/CSS/JS | 150–300 |
+| Konfiguration | CMake, ini | 40–70 |
+
+Rund **80 % unseres eigenen Codes ist C++**. Den größten Teil machen Bibliothek und Tests aus, und dort stecken auch die Pflichtteile (Klassenhierarchie mit Polymorphie, Smart Pointer, STL-Container, `ctest`, CMake).
+
+### Einrichten oder programmieren?
+
+| Baustein | Art | Aufwand (grob) |
+|---|---|---|
+| LittleFS | fast nur einrichten | ½ h |
+| WLAN-Accesspoint | einrichten | ½ h |
+| Webserver (Dateien ausliefern) | einrichten, nach Beispiel | ½–1 h |
+| WebSocket auf dem ESP | etwas programmieren | 2–4 h |
+| `WebMeldung` (Zustand → Nachricht) | programmieren, klein | 1–2 h |
+| Webseite | programmieren (JavaScript) | 1–2 Tage |
+
+Gegenüber dem alten Plan kommen etwa **2–3 Tage** dazu. Dafür fällt das Fummeln mit der seriellen Schnittstelle unter Windows und Linux weg.
+
+## 4. Die Bibliothek läuft an zwei Orten
+
+Das ist der Trick, damit wir trotz ESP32 die Pflichtteile (CMake, `ctest`) erfüllen:
+
+```
+                 Bibliothek „sturz“ (reines Standard-C++)
+                 Erkennung, Alarmablauf, Zeile zerlegen
+                     │                          │
+        gebaut mit PlatformIO           gebaut mit CMake
+                     │                          │
+           ┌─────────▼─────────┐      ┌─────────▼──────────┐
+           │ ESP32 (am Stand)  │      │ PC (beim Entwickeln)│
+           │ + SensorQuelle    │      │ + DateiQuelle       │
+           │ + WebMeldung      │      │ + Tests (ctest)     │
+           └───────────────────┘      └────────────────────┘
+```
+
+Damit das klappt, gelten drei Regeln für die Bibliothek:
+
+1. **Kein Arduino darin:** kein `#include <Arduino.h>`, kein `millis()`, `Serial` oder `Wire`. Die Zeit wird von außen übergeben.
+2. **Klassen, die Arduino brauchen**, liegen in `firmware/src/`: `SensorQuelle` (liest den ADXL345) und `WebMeldung` (schickt an den Browser). Sie erben von unseren abstrakten Klassen `Messquelle` bzw. `Benachrichtigung`.
+3. **Gleicher C++-Standard auf beiden Seiten: C++17.** Achtung: Das ESP32-Arduino-Paket nimmt standardmäßig C++11, dort fehlen `std::make_unique` und `std::optional`. In `platformio.ini` umstellen: `build_unflags = -std=gnu++11` und bei `build_flags` `-std=gnu++17` ergänzen. In CMake `CMAKE_CXX_STANDARD 17`.
+
+**Noch offen:** Wie PlatformIO die Bibliothek findet. Eine Möglichkeit ist `lib_deps = symlink://<pfad>`. Am saubersten wäre ein eigener Ordner für die Bibliothek, den CMake und PlatformIO beide einbinden. Das entscheiden wir, bevor die ersten Dateien angelegt werden.
+
+Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
+
+## 5. Was passiert in der Firmware? (in Worten)
+
+**Einmal beim Start (`setup()`):**
+1. Sensor einrichten: ±16 g, 100 Hz, Doppeltippen auf INT1
+2. Interrupt an GPIO5 anmelden
+3. Dateisystem (LittleFS) starten
+4. WLAN „Sturzerkennung“ aufmachen
+5. Webserver und WebSocket starten
+6. Unsere Objekte erzeugen: Erkennungsverfahren, Alarmablauf, Benachrichtigungen
+
+**Immer wieder (`loop()`):**
+1. Hat der Sensor ein Doppeltippen gemeldet? → an den Alarmablauf geben
+2. Sind 10 ms vorbei? → Messwert lesen, an den Alarmablauf geben (mit `millis()` vergleichen, **kein** `delay`)
+3. Hat jemand auf der Webseite „Reset“ gedrückt? → Alarmablauf zurücksetzen
+4. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebMeldung` schickt es an alle Browser
+5. *Optional:* Messwert als Textzeile über USB ausgeben, zum Aufzeichnen
+
+**Zwei Stolperfallen:**
+- In der **Interrupt-Routine** nur ein Merker-Flag setzen (als `volatile` markiert), sonst nichts. Kein I²C, kein Senden.
+- Der Webserver ruft seine Funktionen in einem **anderen Task** auf als `loop()`. Kommt „Reset“ von der Webseite, auch dort nur ein Flag setzen und in `loop()` reagieren.
+
+## 6. Reihenfolge (mit Prüfpunkten)
+
+| # | Schritt | Fertig, wenn … |
+|---|---|---|
+| 1 | Sensor auslesen (läuft schon teilweise: I²C-Test) | Werte in g im seriellen Monitor, ±16 g eingestellt |
+| 2 | **WLAN + Testseite aus LittleFS** | Handy verbindet sich, `192.168.4.1` zeigt „Hallo“. **Reichweite im Raum testen!** |
+| 3 | WebSocket-Test | ESP schickt jede Sekunde eine Zahl, die Seite zeigt sie an |
+| 4 | PC: CMake-Gerüst, Zeile zerlegen + erster Test | `ctest` läuft grün |
+| 5 | PC: `DateiQuelle`, `AufprallErkennung`, `Alarmablauf` + Tests | Tests mit Dateien aus `data/` grün |
+| 6 | Daten aufzeichnen | ein paar Dateien in `data/`: Sturz, Hinsetzen, Hüpfen … |
+| 7 | Bibliothek in die Firmware einbinden (C++17!) | Firmware baut mit der Bibliothek |
+| 8 | `SensorQuelle`, `WebMeldung` | Puppe fällt → Webseite zeigt Countdown |
+| 9 | Doppeltippen per Interrupt | Antippen bricht den Countdown ab |
+| 10 | Webseite fertig: Ton/Sprache, Start-/Reset-Knopf, Optik | Ablauf am Handy komplett |
+| 11 | `PhasenErkennung`, `Protokoll` | weniger Fehlalarme, Ereignisse werden mitgeschrieben |
+| 12 | Probelauf mit Powerbank und mehreren Handys | läuft 3,5 h am Stück |
+
+Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Person pro Strang.
+
+## 7. Risiken
+
+| Risiko | Was wir tun |
+|---|---|
+| WLAN-Antenne des SuperMini schwach (bei manchen Chargen bekannt) | **früh** in Schritt 2 testen; oft hilft eine *niedrigere* Sendeleistung (`WiFi.setTxPower`) |
+| Foyer voller Handys, 2,4-GHz-Band überfüllt | vorher vor Ort testen; Handy/Tablet nah an die Puppe |
+| Accesspoint lässt nur 4 Geräte gleichzeitig zu | bei `softAP` auf bis zu 10 erhöhen; ein festes Tablet als Hauptanzeige |
+| Kein Ton ohne Berührung | „Start“-Knopf auf der Webseite |
+| Kein Internet im ESP-WLAN | alles lokal im Flash, keine Links zu Schriften oder Bibliotheken aus dem Netz |
+| Firmware und Webseite werden getrennt hochgeladen | nach Änderungen an `firmware/data/` immer auch „Upload Filesystem Image“ |
+
+## 8. Fragen an den Prof
+
+1. Reicht es, wenn die Bibliothek per CMake/`ctest` auf dem PC getestet wird, aber am Stand auf dem ESP32 läuft?
+2. Zählt die Firmware als „App“, oder braucht es eine App im CMake-Build?
+3. Ist HTML/JavaScript für die Webseite in Ordnung?
+4. Ist eine Powerbank als zusätzliche Hardware erlaubt?
+
+## 9. Neue Dateien und Ordner
+
+| Ort | Inhalt |
+|---|---|
+| `firmware/data/` | Webseite: `index.html` (evtl. plus `.css`, `.js`, Audiodatei) |
+| `firmware/src/` | `setup()`/`loop()`, `SensorQuelle`, `WebMeldung` |
+| `firmware/platformio.ini` | zusätzlich: `board_build.filesystem = littlefs`, C++17, Webserver-Bibliotheken, Bibliothek `sturz` |
+| Bibliothek, Tests, CMake | wie bisher (`include/sturz/`, `src/`, `tests/`), evtl. später in einen eigenen Ordner verschoben |
+
+## Glossar
+
+| Begriff | Bedeutung |
+|---|---|
+| **Accesspoint (SoftAP)** | Der ESP32 spielt WLAN-Router: Er macht ein eigenes Netz auf, mit dem sich Handys verbinden. Ohne Internet. |
+| **Webserver** | Programm auf dem ESP32, das dem Browser die Webseite schickt, wenn er `192.168.4.1` aufruft |
+| **WebSocket** | dauerhaft offene Leitung zwischen Browser und ESP32. Beide können jederzeit Nachrichten schicken, ohne dass die Seite neu lädt. So kommt der Countdown live aufs Handy. |
+| **LittleFS** | kleines Dateisystem im Flash-Speicher des ESP32. Dort liegt die Webseite als Datei. |
+| **Flash** | der dauerhafte Speicher des ESP32 (bleibt ohne Strom erhalten) |
+| **Captive Portal** | Trick, bei dem sich nach dem Verbinden mit dem WLAN die Seite von selbst öffnet (wie im Hotel-WLAN) |
+| **Interrupt** | Der Sensor „klingelt“ über ein Kabel (INT1 → GPIO5), wenn er ein Doppeltippen erkannt hat, statt dass der ESP ständig nachfragt |
+| **Task** | Auf dem ESP32 laufen mehrere Programmteile scheinbar gleichzeitig, z. B. `loop()` und der Webserver |
+| **Bibliothek (allgemein)** | fertiger Code, den man einbindet und aufruft |
+| **Bibliothek `sturz`** | *unsere* eigene Bibliothek mit der Sturzerkennung |
+| **PlatformIO** | Werkzeug in VS Code, das die Firmware baut und auf den ESP32 lädt |
+| **CMake / ctest** | Werkzeuge, die auf dem PC unser C++ bauen bzw. die Tests ausführen |
+| **`lib_deps`** | Liste in `platformio.ini`, welche Bibliotheken PlatformIO herunterladen soll |
+| **Standard-C++** | C++, das auf jedem Rechner läuft (PC wie ESP32), ohne Arduino-Zusätze |
