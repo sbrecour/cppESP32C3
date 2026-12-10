@@ -9,7 +9,7 @@ Laut Vorgabe der Lehrveranstaltung ist KI **nur zur Recherche** erlaubt. Der Ein
 - **Keinen Code für dieses Projekt schreiben oder vervollständigen**, weder Firmware noch PC-Programm noch Tests. Auch keine „Beispiel-Implementierung“ unserer Klassen.
 - Erlaubt: Konzepte erklären, Fehlermeldungen erklären, auf Doku und Beispiele verweisen, Konfiguration (`platformio.ini`, `CMakeLists.txt`-Aufbau) erklären, Notizen und Pläne pflegen.
 - Bei Fehlersuche: sagen, **wo** und **warum** der Fehler liegt, nicht den korrigierten Code liefern.
-- **Ausnahme (Entscheidung Cedric, 02.12.2026):** In der Anleitung (geteiltes Dokument, Tab „Lösungen“) dürfen Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Dort steht ein KI-Hinweis. Code wird **nie direkt in Projektdateien** (`firmware/src/`, `src/`, `app/`, `tests/`) geschrieben, das machen wir selbst.
+- **Ausnahme (Entscheidung Cedric, 02.12.2026, erweitert 10.12.2026):** In der Anleitung (geteiltes Dokument) dürfen Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Entweder im Tab „Lösungen“ oder direkt im jeweiligen Tab am Ende des Schritts, dann zugeklappt (z. B. Tab „ESP: WLAN-Gerüst“). Wo Lösungen stehen, steht ein KI-Hinweis. Code wird **nie direkt in Projektdateien** (`firmware/src/`, `src/`, `app/`, `tests/`) geschrieben, das machen wir selbst.
 
 ## Wo was liegt
 
