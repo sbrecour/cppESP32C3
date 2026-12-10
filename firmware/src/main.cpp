@@ -2,12 +2,15 @@
 #include <Wire.h>
 #include <ADXL345_WE.h>
 #include <WiFi.h>
+#include <LittleFS.h>
+#include <ESPAsyncWebServer.h>
 
 const int SDA_PIN = 6;
 const int SCL_PIN = 7;
 const char *WLAN_NAME = "Sturzerkennung";
 
 ADXL345_WE adxl(0x53);              // I2C, Adresse 0x53 (SDO an GND)
+AsyncWebServer server(80);          // global: muss nach setup() weiterleben
 
 void setup() {
     Serial.begin(115200);
@@ -20,6 +23,18 @@ void setup() {
         Serial.println(WiFi.softAPIP());
     } else {
         Serial.println("Accesspoint konnte nicht gestartet werden");
+    }
+
+    if (LittleFS.begin()) {
+        // "/" im Browser = Wurzel von LittleFS, ohne Dateiname -> index.html
+        server.serveStatic("/", LittleFS, "/").setDefaultFile("index.html");
+        server.onNotFound([](AsyncWebServerRequest *request) {
+            request->send(404, "text/plain", "Nicht gefunden");
+        });
+        server.begin();
+        Serial.println("Webserver laeuft");
+    } else {
+        Serial.println("LittleFS fehlt: Upload Filesystem Image vergessen?");
     }
 
     Wire.begin(SDA_PIN, SCL_PIN);   // Bus selbst starten, die Bibliothek tut das nicht
