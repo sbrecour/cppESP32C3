@@ -117,6 +117,19 @@ def diagramm(zeilen, titel):
     plt.grid(alpha=0.3)
     plt.legend(loc="upper right")
     plt.tight_layout()
+    if plt.get_backend().lower() == "agg":
+        # kein Fenster moeglich (z. B. tkinter fehlt): als Bild speichern und oeffnen
+        import os, subprocess, tempfile
+        bild = Path(tempfile.gettempdir()) / f"{Path(titel).stem}.png"
+        plt.savefig(bild, dpi=100)
+        plt.close()
+        if sys.platform.startswith("win"):
+            os.startfile(bild)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(bild)],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        print(f"  Diagramm als Bild geoeffnet: {bild}")
+        return
     print("  Diagramm offen, schliessen zum Weitermachen.")
     plt.show()
 
