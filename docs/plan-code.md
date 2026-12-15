@@ -1,6 +1,6 @@
 # Plan: Aufbau des C++-Codes (vorlesungsnah)
 
-Stand: 14.12.2026. Grundlage: Vorlesung „Einführung in C++“ W04–W08 (Nachbereitung im Vault), `docs/architektur.md`, `docs/plan-wlan.md`.
+Stand: 14.12.2026, Entscheidungen vom 15.12.2026 eingearbeitet. Grundlage: Vorlesung „Einführung in C++“ W04–W08 (Nachbereitung im Vault), `docs/architektur.md`, `docs/plan-wlan.md`.
 
 Dieser Plan legt fest, **welche Klassen es gibt, was sie tun und welche Vorlesungsinhalte dahinterstecken**. Er enthält absichtlich keinen Code (Regel in `CLAUDE.md`): Methoden stehen nur in Worten da, die Deklarationen und Rümpfe schreiben wir selbst.
 
@@ -8,6 +8,12 @@ Dieser Plan legt fest, **welche Klassen es gibt, was sie tun und welche Vorlesun
 
 > [!warning] Termin
 > Laut Folie W04 S. 25 ist die **Abgabe (Code, Doku, Poster) am Freitag vor Woche 14**. Unsere Annahme: **Fr 08.01.2027, 12:00**. Das ist zwei Wochen vor der SemCon, und dazwischen liegen die Feiertage. **In ILIAS prüfen!** Der Zeitplan unten rechnet mit diesem Termin.
+
+> [!note] Entscheidungen vom 15.12.2026
+> - **Abgegeben werden die Bibliothek `sturz` und die Tests** (CMake/`ctest`). Eine PC-App (`app/`, `KonsolenMeldung`) gibt es nicht. Die Fabrikfunktion „Verfahren aus Name“ wandert deshalb in die Bibliothek.
+> - **`DateiQuelle` bleibt in der Bibliothek**, weil `test_dateien` sie braucht und sie reines Standard-C++ ist.
+> - **PC-Werkzeug zum Speichern der Aufnahmen** in `werkzeuge/aufnahme/`: mit viel KI geschrieben, nicht abgegeben, nicht im CMake-Build (siehe Abschnitt 2.7).
+> - Die Arbeit ist in **Arbeitspakete AP1–AP10** aufgeteilt (Abschnitt 5, Details im geteilten Dokument).
 
 ---
 
@@ -24,8 +30,8 @@ Dieser Plan legt fest, **welche Klassen es gibt, was sie tun und welche Vorlesun
 | W06 | Operatorüberladung (`friend operator<<`) | Ausgabe von `Messwert` bzw. `Zustand` in Tests und Konsole | wenn wir wollen |
 | W07 | Vererbung, abstrakte Klasse, rein virtuelle Methoden | `Messquelle`, `Erkennungsverfahren`, `Benachrichtigung` | **Pflicht** |
 | W07 | `virtual`-Destruktor, `override`, `final` | in jeder Basis bzw. jeder abgeleiteten Klasse; `final` an Blattklassen | natürlich |
-| W08 | `std::unique_ptr`, `std::make_unique`, `std::move` | `Alarmablauf` besitzt sein Verfahren und seine Benachrichtigungen; `main` besitzt die Quelle | **Pflicht** |
-| W08 | „Besitz steht in der Signatur“, Fabrikfunktion | Konstruktor von `Alarmablauf` übernimmt per `unique_ptr`; Fabrik „Verfahren nach Name erzeugen“ | natürlich |
+| W08 | `std::unique_ptr`, `std::make_unique`, `std::move` | `Alarmablauf` besitzt sein Verfahren und seine Benachrichtigungen; die Firmware bzw. der Test besitzt die Quelle | **Pflicht** |
+| W08 | „Besitz steht in der Signatur“, Fabrikfunktion | Konstruktor von `Alarmablauf` übernimmt per `unique_ptr`; Fabrik „Verfahren nach Name erzeugen“ in der Bibliothek | natürlich |
 | W08 | `std::vector<std::unique_ptr<Basis>>` | Liste der Benachrichtigungen in `Alarmablauf` | **Pflicht** (STL) |
 | W08 | RAII (`std::ifstream`), Ausnahmen `throw`/`try`/`catch` | `DateiQuelle` hält die Datei als `ifstream`; kaputte Zeile → `std::invalid_argument`, Quelle fängt und überspringt | natürlich |
 | W09–W11 (Foliensätze fehlen uns noch; laut Semesterplan W01 Folie 8: Smart Pointer II, STL, Projektstruktur & Tests) | STL-Container über `vector` hinaus, CMake, `ctest` | `std::vector`, evtl. `std::deque`; CMake-Gerüst aus der Anleitung; Tests über Rückgabewert von `main` | anpassen, wenn Folien kommen |
@@ -56,8 +62,9 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 **`Messquelle`** (abstrakt, `messquelle.hpp`)
 - Virtueller Destruktor (`= default`).
 - Rein virtuelle Methode „nächste Zeile holen“: Sie schreibt die Zeile in einen Referenz-Parameter und gibt `true` zurück, solange es Daten gibt, `false` am Ende (Datei zu Ende). Das ist mit W03 (Referenz) vorlesungsnäher als `std::optional`. `optional` wäre aber auch in Ordnung.
+- **Offen (AP1):** Was heißt `false` bei `SensorQuelle`? Der Sensor endet nie. Möglich: `false` = „gerade kein neuer Wert“ (noch keine 10 ms vergangen) oder nie `false`.
 
-**`DateiQuelle final`** (Bibliothek)
+**`DateiQuelle final`** (Bibliothek, bleibt dort: `test_dateien` braucht sie, reines Standard-C++)
 - Konstruktor bekommt den Dateinamen und öffnet die Datei als `std::ifstream`-Attribut. Das ist RAII aus W08: Die Datei wird automatisch geschlossen, kein Destruktor nötig.
 - Lässt sich die Datei nicht öffnen: Ausnahme im Konstruktor. Ein halb fertiges Objekt gibt es dann nicht.
 - „Nächste Zeile“ liest Text, zerlegt ihn, fängt die Ausnahme bei kaputten Zeilen (`catch` per `const&`) und überspringt sie. Leere Zeilen und Kommentare werden ebenfalls übersprungen.
@@ -87,6 +94,11 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - Phase 3 (Liegen) braucht etwas Ruhe-Dauer. Dafür reicht ein Zeitstempel. Wer die letzten n Werte mitteln will, nimmt `std::deque<Messwert>` als Ringpuffer (STL-Container über `vector` hinaus). Nur, wenn es die Erkennung wirklich besser macht.
 - Nicht `final`, falls `LageErkennung` davon erbt.
 
+**Fabrikfunktion „Verfahren aus Name erzeugen“** (Bibliothek, seit 15.12.)
+- Freie Funktion: bekommt einen Namen (`const std::string&`) und gibt `std::unique_ptr<Erkennungsverfahren>` zurück, erzeugt mit `std::make_unique` (W08).
+- Unbekannter Name: Ausnahme.
+- Wird von der Firmware und von `test_dateien` benutzt, damit beide das Verfahren gleich auswählen.
+
 **`LageErkennung final`** (Ausbau, nur wenn Zeit bleibt)
 - Erbt von `PhasenErkennung` und prüft zusätzlich den Winkel vorher/nachher. Ruft die Basis-Version auf und ergänzt sie: die einzige Stelle, an der „Basismethode erweitern“ aus W07 natürlich vorkommt.
 
@@ -100,8 +112,7 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - Sammelt jeden Wechsel als Eintrag in einem `std::vector` (STL). Ein Eintrag ist ein kleines `struct`.
 - `const`-Methode zum Auslesen der Einträge. Damit lässt sie sich gut testen, und am Stand lässt sich später eine Statistik daraus machen (Fehlalarme, Notrufe).
 
-**`KonsolenMeldung final`** (`app/`, nur PC)
-- Gibt den Wechsel mit `std::cout` aus. Hier passt `operator<<` für `Zustand`, falls ihr ihn schreibt.
+~~`KonsolenMeldung`~~ entfällt (15.12.): Es gibt keine PC-App. Ausgaben in den Tests laufen über `Protokoll`.
 
 **`WebMeldung final`** (nur `firmware/src/`)
 - Schickt den Wechsel als JSON über den WebSocket (das Format aus WLAN-Schritt 5).
@@ -126,23 +137,24 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - **„Zurücksetzen“** (Reset-Knopf auf der Webseite) setzt den Zustand auf Überwachen und setzt das Verfahren zurück.
 - **Getter** `const`: Zustand und Restzeit des Countdowns (bekommt die aktuelle Zeit). Getter nur dort, wo sie etwas liefern, das außen gebraucht wird (W05).
 - **Private Hilfsmethode** „Zustand wechseln“: setzt den Zustand und ruft in einer Schleife über den `vector` jede Benachrichtigung auf. Das ist die Polymorphie-Stelle wie in A07 („Gesamtfläche über `Figur*`“).
-- Entscheidung „Abgebrochen“: Sofort wieder Überwachen oder erst nach Reset? Das legt ihr fest und schreibt es als Test fest.
+- **Offen (AP1):** Geht es von Abgebrochen sofort zurück auf Überwachen oder erst beim nächsten Messwert? Das legt ihr fest und schreibt es als Test fest.
 - `Alarmablauf` ist wegen der `unique_ptr` automatisch nicht kopierbar. Das ist gewollt, Regel der Null (W06).
 
-### 2.6 Hauptprogramme (dünn)
+### 2.6 Hauptprogramm (dünn)
 
-**`app/main.cpp`** (PC, CMake)
-- Kommandozeile: Dateiname und Name des Verfahrens.
-- **Fabrikfunktion** „Verfahren aus Name erzeugen“ (gibt `unique_ptr<Erkennungsverfahren>` zurück, W08) mit `std::make_unique`. Bei unbekanntem Namen eine Ausnahme, die `main` fängt und als Fehlermeldung ausgibt.
-- Erzeugt `DateiQuelle`, `Alarmablauf` mit `KonsolenMeldung` und `Protokoll` und läuft dann die Schleife: Zeile holen, je nach Art „Messwert“ oder „Doppeltipp“ aufrufen.
-- Am Ende eine Zusammenfassung aus dem Protokoll.
-- Damit ist die Frage „Braucht es eine App im CMake-Build?“ auf jeden Fall abgedeckt.
+~~`app/main.cpp`~~ entfällt (15.12.): Abgegeben werden Bibliothek und Tests. Die Fabrikfunktion steht jetzt in der Bibliothek (2.3). Die Schleife „Zeile holen → Messwert/Doppeltipp“ über eine ganze Datei steckt in `test_dateien`.
 
 **`firmware/src/main.cpp`** (ESP)
-- Wie jetzt Accesspoint und Webserver.
-- Dazu `SensorQuelle`, `Alarmablauf` mit `WebMeldung` und dieselbe Schleife in `loop()`, getaktet auf 100 Hz.
+- Accesspoint, Webserver und WebSocket kommen aus dem Versuch `esp/wlan-geruest` (Nachschlagewerk) und werden gezielt in den Branch `esp/firmware` übernommen. Auf `main` ist bis dahin der Sensortest bzw. die Aufzeichnungs-Firmware.
+- Dazu `SensorQuelle`, `Alarmablauf` mit `WebMeldung` und die Schleife in `loop()`, getaktet auf 100 Hz.
 - Reset-Knopf der Webseite ruft „Zurücksetzen“ auf.
 - Die Bibliothek wird eingebunden, z. B. mit `lib_extra_dirs` oder einer `library.json` im Hauptordner. Das testen wir in Schritt 7.
+
+### 2.7 Werkzeug „Aufnahme“ (`werkzeuge/aufnahme/`, wird nicht abgegeben)
+
+- PC-Werkzeug: liest den seriellen Port, speichert die `M`/`T`-Zeilen in `data/<szenario>_<nr>.txt`, Szenarioname, Start/Stopp, optional ein Diagramm des Betrags.
+- Wird mit viel KI geschrieben (Entscheidung 15.12.). Liegt deshalb außerhalb von `src/`, `app/` und dem CMake-Build und wird nicht abgegeben.
+- **Offen:** Prof per Mail fragen, ob das in Ordnung ist (zusammen mit der schriftlichen Bestätigung der KI-Regel vom 10.12.).
 
 ## 3. Tests (`tests/`)
 
@@ -172,23 +184,34 @@ CMake bekommt Warnungen (`-Wall -Wextra` bzw. `/W4`) und unter Linux im Debug-Bu
 
 Fürs Fachgespräch ist diese Tabelle Gold wert: Sie zeigt, dass wir die Konzepte kennen **und** wissen, wann man sie nicht braucht.
 
-## 5. Reihenfolge und Zeitplan
+## 5. Arbeitspakete und Zeitplan (seit 15.12.)
 
-Zwei Stränge, parallel. Namen tragt ihr selbst ein.
+Details, Checklisten und Wer-Zuordnung im geteilten Dokument „Arbeitspakete Bibliothek sturz“ (Claude Doc, nur über den Docs-Connector bearbeiten): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
 
-| # | Bis | Strang A: Bibliothek + Tests | Strang B: Quellen, Daten, Firmware |
-|---|---|---|---|
-| 1 | Mi 16.12. | CMake-Gerüst nach Anleitung (Tab „PC: CMake-Gerüst“), `ctest` grün | Firmware-Modus „Aufzeichnen“: `M`/`T`-Zeilen über USB ausgeben |
-| 2 | Do 17.12. (betreute Phase) | `Messwert`, `Zeile`, Zerlegen + `test_zeile` | erste Aufnahmen in `data/`: 3× Sturz, Hinsetzen, Schütteln, Nachfedern, Doppeltippen |
-| 3 | So 20.12. | `Erkennungsverfahren`, `AufprallErkennung` + `test_erkennung` | `Messquelle`, `DateiQuelle` + `test_dateien` (vorerst mit `AufprallErkennung`) |
-| 4 | Mi 23.12. | `Alarmablauf` + `test_alarmablauf`, `Protokoll` | `app/main.cpp` mit Fabrik und `KonsolenMeldung`: Aufnahme abspielen und Zustände sehen |
-| – | Feiertage | Puffer | Puffer |
-| 5 | So 03.01. | `PhasenErkennung` + Tests, Schwellen an Aufnahmen einstellen | Bibliothek in Firmware einbinden, `SensorQuelle`, `WebMeldung`, Doppeltipp-Interrupt |
-| 6 | Mi 06.01. | Doku: Klassendiagramm (`architektur.md`), Tabelle Abschnitt 1 + 4, Testergebnisse | Webseite fertig (Ton, Reset), Probelauf am Handy |
-| 7 | **Fr 08.01., 12:00** | **Abgabe** Code, Doku, Poster | |
-| 8 | bis 22.01. | Ausbau (`LageErkennung`, Statistik), Stand üben | Powerbank-Dauertest, Reichweite im Foyer |
+| AP | Inhalt | Wer |
+|---|---|---|
+| AP1 | Gerüst + Schnittstellen: CMake, `ctest`, alle Header mit Signaturen, offene Punkte klären | Beide |
+| AP2 | `Messwert`, `Zeile`, Zerlegen + `test_zeile` | Svea |
+| AP3 | `Messquelle`, `DateiQuelle` + `test_dateien` | Svea |
+| AP4 | `Erkennungsverfahren`, `AufprallErkennung`, Fabrik + `test_erkennung` | Cedric |
+| AP5 | `Zustand`, `Benachrichtigung`, `Protokoll` | Svea |
+| AP6 | `Alarmablauf` (`unique_ptr`, `vector`) + `test_alarmablauf` | Svea |
+| AP7 | `PhasenErkennung` | Cedric |
+| AP8 | Aufnahmen auswerten (Sensitivität/Spezifität), Schwellen einstellen | Cedric |
+| AP9 | Abschluss + Doku-Beiträge, bis Mi 06.01. | Beide |
+| AP10 | `LageErkennung` (Ausbau nach der Abgabe) | Cedric |
 
-Mindestziel für die Abgabe: Schritte 1–5 aus Strang A und 1–4 aus Strang B. Damit sind alle Pflichtteile drin. Die Firmware-Anbindung (5B) ist für die Demo wichtig, für die Pflichtteile nicht.
+**Ablauf:**
+
+| Wann | Was |
+|---|---|
+| Di 15.12. | Testdaten aufnehmen: Firmware zum Aufzeichnen (`esp/aufzeichnen`), Werkzeug (`werkzeuge/aufnahme`), Aufnahmen (`daten/aufnahmen-1`) |
+| ab Mi 16.12. | AP1 gemeinsam (`sturz/ap1-geruest`), danach parallel nach Arbeitspaketen (`sturz/ap2-zeile` …) |
+| bis Mi 06.01. | AP9: Abschluss und Doku |
+| **Fr 08.01., 12:00** | **Abgabe** Code (Bibliothek + Tests mit CMake), Doku, Poster A1 |
+| bis Fr 22.01. | Firmware fertig (`esp/firmware`: WLAN, `SensorQuelle`, `WebMeldung`), AP10, Stand üben, SemCon |
+
+Mindestziel für die Abgabe: AP1–AP6 und AP9. Damit sind alle Pflichtteile drin. AP7/AP8 machen die Erkennung gut, die Firmware ist für die Demo wichtig, für die Pflichtteile nicht.
 
 ## 6. Abweichungen zu `docs/architektur.md`
 
@@ -203,4 +226,5 @@ Wenn ihr den Plan so übernehmt, passe ich `architektur.md` an:
 
 1. Ist der Abgabetermin wirklich Fr 08.01.2027, 12:00?
 2. Sind Tests ohne Framework (eigene Prüffunktion, `ctest` über den Rückgabewert) in Ordnung?
-3. Reicht `app/main.cpp` als „Anwendung“ im CMake-Build, während die Live-Demo auf dem ESP läuft?
+3. Reichen Bibliothek + Tests im CMake-Build (ohne eigene PC-App), während die Live-Demo auf dem ESP läuft?
+4. Ist es in Ordnung, dass wir das nicht abgegebene PC-Werkzeug `werkzeuge/aufnahme/` mit viel KI schreiben? (Mail zusammen mit der schriftlichen Bestätigung der KI-Regel vom 10.12.)
