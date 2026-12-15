@@ -45,8 +45,7 @@ Hausnotruf-Demonstrator: Ein Beschleunigungssensor in einer Puppe erkennt Stürz
 | GND, SDO | GND (Adresse `0x53`) |
 | SDA | GPIO6 |
 | SCL | GPIO7 |
-| INT1 | GPIO5 (Double-Tap-Interrupt) |
-| INT2 | GPIO10 (Reserve, derzeit ungenutzt) |
+| INT1, INT2 | nicht angeschlossen (Doppeltippen wird per I²C abgefragt, Entscheidung 15.12.2026) |
 
 Nicht GPIO8/9 für I²C. Im Code `Wire.begin(6, 7)`.
 
@@ -107,7 +106,8 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 
 - **Seit 10.12.2026:** Logik und Webseite laufen auf dem ESP32 als WLAN-Accesspoint (Input vom Prof). Ersetzt die frühere Entscheidung „Logik auf dem PC, USB-Kabel statt Funk“.
 - Logik trotzdem als Standard-C++-Bibliothek, die auch auf dem PC mit CMake/`ctest` läuft (Pflichtteile, Tests ohne Hardware).
-- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
+- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken).
+- **Seit 15.12.2026:** Gar kein Interrupt. Das Doppeltippen wird alle 10 ms über den I²C-Bus aus dem Interrupt-Register des ADXL345 gelesen (Bit 5; Lesen löscht die Meldung). Grund: INT1 kam am Steckbrett nicht an GPIO5 an, der Sensor selbst meldete korrekt. Das Ereignis bleibt im Register, bis es gelesen wird, es geht also nichts verloren. INT1/INT2 bleiben unbeschaltet.
 - VS Code mit PlatformIO (Firmware) und CMake Tools (PC, Tests).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests, keine PC-App. Fabrik in der Bibliothek, `DateiQuelle` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
 

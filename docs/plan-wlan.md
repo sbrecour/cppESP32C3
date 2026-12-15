@@ -123,22 +123,21 @@ Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
 ## 5. Was passiert in der Firmware? (in Worten)
 
 **Einmal beim Start (`setup()`):**
-1. Sensor einrichten: ±16 g, 100 Hz, Doppeltippen auf INT1
-2. Interrupt an GPIO5 anmelden
-3. Dateisystem (LittleFS) starten
-4. WLAN „Sturzerkennung“ aufmachen
-5. Webserver und WebSocket starten
-6. Unsere Objekte erzeugen: Erkennungsverfahren, Alarmablauf, Benachrichtigungen
+1. Sensor einrichten: ±16 g, 100 Hz, Doppeltippen im Sensor einschalten
+2. Dateisystem (LittleFS) starten
+3. WLAN „Sturzerkennung“ aufmachen
+4. Webserver und WebSocket starten
+5. Unsere Objekte erzeugen: Erkennungsverfahren, Alarmablauf, Benachrichtigungen
 
 **Immer wieder (`loop()`):**
-1. Hat der Sensor ein Doppeltippen gemeldet? → an den Alarmablauf geben
-2. Sind 10 ms vorbei? → Messwert lesen, an den Alarmablauf geben (mit `millis()` vergleichen, **kein** `delay`)
+1. Sind 10 ms vorbei? → Messwert lesen und das Interrupt-Register des Sensors per I²C lesen (mit `millis()` vergleichen, **kein** `delay`)
+2. Doppeltippen gemeldet (Bit 5)? → an den Alarmablauf geben. Dann den Messwert an den Alarmablauf geben
 3. Hat jemand auf der Webseite „Reset“ gedrückt? → Alarmablauf zurücksetzen
 4. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebMeldung` schickt es an alle Browser
 5. *Optional:* Messwert als Textzeile über USB ausgeben, zum Aufzeichnen
 
 **Zwei Stolperfallen:**
-- In der **Interrupt-Routine** nur ein Merker-Flag setzen (als `volatile` markiert), sonst nichts. Kein I²C, kein Senden.
+- Das Doppeltippen kommt **nicht** per Interrupt-Pin, sondern wird im 10-ms-Takt aus dem Register des Sensors gelesen. Das Lesen löscht die Meldung, sonst kommt sie immer wieder.
 - Der Webserver ruft seine Funktionen in einem **anderen Task** auf als `loop()`. Kommt „Reset“ von der Webseite, auch dort nur ein Flag setzen und in `loop()` reagieren.
 
 ### Nachrichten über den WebSocket (abgestimmt 10.12.2026)
@@ -177,7 +176,7 @@ Neue Zustände oder Felder nur gemeinsam ändern: ESP (`zustandSenden()` in `fir
 | 6 | Daten aufzeichnen | ein paar Dateien in `data/`: Sturz, Hinsetzen, Hüpfen … |
 | 7 | Bibliothek in die Firmware einbinden | Firmware baut mit der Bibliothek |
 | 8 | `SensorQuelle`, `WebMeldung` | Puppe fällt → Webseite zeigt Countdown |
-| 9 | Doppeltippen per Interrupt | Antippen bricht den Countdown ab |
+| 9 | Doppeltippen per I²C-Abfrage | Antippen bricht den Countdown ab |
 | 10 | Webseite fertig: Ton/Sprache, Start-/Reset-Knopf, Optik | Ablauf am Handy komplett |
 | 11 | `PhasenErkennung`, `Protokoll` | weniger Fehlalarme, Ereignisse werden mitgeschrieben |
 | 12 | Probelauf mit Powerbank und mehreren Handys | läuft 3,5 h am Stück |
@@ -221,7 +220,7 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 | **LittleFS** | kleines Dateisystem im Flash-Speicher des ESP32. Dort liegt die Webseite als Datei. |
 | **Flash** | der dauerhafte Speicher des ESP32 (bleibt ohne Strom erhalten) |
 | **Captive Portal** | Trick, bei dem sich nach dem Verbinden mit dem WLAN die Seite von selbst öffnet (wie im Hotel-WLAN) |
-| **Interrupt** | Der Sensor „klingelt“ über ein Kabel (INT1 → GPIO5), wenn er ein Doppeltippen erkannt hat, statt dass der ESP ständig nachfragt |
+| **Interrupt-Register** | Der Sensor merkt sich ein erkanntes Doppeltippen in einem Register. Der ESP fragt es im 10-ms-Takt über den I²C-Bus ab (ohne extra Kabel); Lesen löscht die Meldung |
 | **Task** | Auf dem ESP32 laufen mehrere Programmteile scheinbar gleichzeitig, z. B. `loop()` und der Webserver |
 | **Bibliothek (allgemein)** | fertiger Code, den man einbindet und aufruft |
 | **Bibliothek `sturz`** | *unsere* eigene Bibliothek mit der Sturzerkennung |

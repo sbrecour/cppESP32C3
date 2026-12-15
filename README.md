@@ -22,8 +22,7 @@ Gerät tippen bricht ab, sonst wird ein (simulierter) Notruf ausgelöst.
 | GND | GND |
 | SDA | GPIO6 |
 | SCL | GPIO7 |
-| INT1 | GPIO5 |
-| INT2 | GPIO10 (Reserve) |
+| INT1, INT2 | nicht angeschlossen (Doppeltippen wird per I²C abgefragt) |
 
 Nicht GPIO8/9 für I²C nehmen (LED, BOOT-Taste). Im Code `Wire.begin(6, 7)`.
 

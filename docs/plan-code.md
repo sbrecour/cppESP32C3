@@ -70,7 +70,7 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - „Nächste Zeile“ liest Text, zerlegt ihn, fängt die Ausnahme bei kaputten Zeilen (`catch` per `const&`) und überspringt sie. Leere Zeilen und Kommentare werden ebenfalls übersprungen.
 
 **`SensorQuelle final`** (nur `firmware/src/`, braucht Arduino)
-- Liest den ADXL345. Wurde seit dem letzten Aufruf ein Doppeltippen gemeldet (Interrupt an GPIO5), liefert sie eine `T`-Zeile, sonst eine `M`-Zeile.
+- Liest den ADXL345. Meldet das Interrupt-Register des Sensors ein Doppeltippen (per I²C abgefragt, kein Interrupt-Pin), liefert sie eine `T`-Zeile, sonst eine `M`-Zeile.
 - Den Sensor (Objekt aus `ADXL345_WE`) bekommt sie geliehen per Referenz, sie besitzt ihn nicht (W08: „`T&` leiht nur“).
 - Hier gibt es keinen Text zum Zerlegen, sie baut den `Messwert` direkt.
 
