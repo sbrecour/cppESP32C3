@@ -154,6 +154,7 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 
 - PC-Werkzeug: liest den seriellen Port, speichert die `M`/`T`-Zeilen in `data/<szenario>_<nr>.txt`, Szenarioname, Start/Stopp, optional ein Diagramm des Betrags.
 - Wird mit viel KI geschrieben (Entscheidung 15.12.). Liegt deshalb außerhalb von `src/`, `app/` und dem CMake-Build und wird nicht abgegeben.
+- Liegt nur auf dem dauerhaften Branch `werkzeug/aufnahme` (Python mit eigener `.venv`, Anleitung im README dort) und wird nicht nach `main` gemergt.
 - **Offen:** Prof per Mail fragen, ob das in Ordnung ist (zusammen mit der schriftlichen Bestätigung der KI-Regel vom 10.12.).
 
 ## 3. Tests (`tests/`)
@@ -205,7 +206,7 @@ Details, Checklisten und Wer-Zuordnung im geteilten Dokument „Arbeitspakete Bi
 
 | Wann | Was |
 |---|---|
-| Di 15.12. | Testdaten aufnehmen: Firmware zum Aufzeichnen (`esp/aufzeichnen`), Werkzeug (`werkzeuge/aufnahme`), Aufnahmen (`daten/aufnahmen-1`) |
+| Di 15.12. | Testdaten aufnehmen: Firmware zum Aufzeichnen (Branch `esp/aufzeichnen`) und Werkzeug (Branch `werkzeug/aufnahme`) bleiben dauerhaft auf ihren Branches und werden **nicht** nach `main` gemergt. Nur die Aufnahmen kommen per PR nach `main` (Branch `daten/aufnahmen-1` von `main`) |
 | ab Mi 16.12. | AP1 gemeinsam (`sturz/ap1-geruest`), danach parallel nach Arbeitspaketen (`sturz/ap2-zeile` …) |
 | bis Mi 06.01. | AP9: Abschluss und Doku |
 | **Fr 08.01., 12:00** | **Abgabe** Code (Bibliothek + Tests mit CMake), Doku, Poster A1 |

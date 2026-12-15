@@ -87,7 +87,7 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 |---|---|
 | `include/sturz/`, `src/` | Bibliothek `sturz` (Header bzw. Quellen), eingebunden als `#include "sturz/..."` |
 | `app/` | leer (seit 15.12. keine PC-App in der Abgabe) |
-| `werkzeuge/aufnahme/` | PC-Werkzeug zum Speichern der Aufnahmen, nicht abgegeben, nicht im CMake-Build |
+| `werkzeuge/aufnahme/` | PC-Werkzeug zum Speichern der Aufnahmen, nicht abgegeben, nicht im CMake-Build. Liegt nur auf dem Branch `werkzeug/aufnahme`, nicht auf `main` |
 | `tests/` | Testprogramm (`ctest`) |
 | `firmware/` | eigenes PlatformIO-Projekt, **nicht** Teil des CMake-Builds; bindet die Bibliothek `sturz` mit ein (wie genau, z. B. `lib_extra_dirs` / `library.json`, noch offen) |
 | `firmware/data/` | Webseite (HTML/JS) für LittleFS |
@@ -102,6 +102,11 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - `main` bleibt lauffähig. Pro Aufgabe ein kurzlebiger Branch (z. B. `esp/aufzeichnen`, `werkzeug/aufnahme`, `daten/aufnahmen-1`, `sturz/ap1-geruest`, `sturz/ap2-zeile`), Merge per Pull Request mit kurzem Review.
 - Nicht direkt auf `main` pushen.
 - `esp/wlan-geruest` ist ein Versuch (Accesspoint, LittleFS-Webseite, WebSocket, 8,5 dBm) und bleibt als Nachschlagewerk. Er war schon auf `main` gelandet und wurde per PR #1 dort wieder zurückgenommen (Doku blieb). Die WLAN-Teile kommen später gezielt in einen neuen Branch `esp/firmware` (von `main`).
+- **Dauerhafte Branches, nicht nach `main` mergen und nicht löschen** (Entscheidung 15.12.2026, gehören nicht zur Abgabe):
+  - `esp/wlan-geruest`: WLAN-Versuch, Nachschlagewerk
+  - `esp/aufzeichnen`: Firmware zum Aufzeichnen (M/T-Zeilen über USB)
+  - `werkzeug/aufnahme`: PC-Werkzeug zum Speichern der Aufnahmen (Python, KI). PR #3 dazu bewusst geschlossen.
+- Die **Aufnahmen** selbst gehören auf `main` (`data/`, gebraucht von `test_dateien`): über einen Branch `daten/…` von `main` per PR, ohne Firmware und Werkzeug.
 
 ## Bewusste Entscheidungen (nicht neu aufrollen ohne Grund)
 
