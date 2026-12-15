@@ -39,7 +39,7 @@ Dieser Plan legt fest, **welche Klassen es gibt, was sie tun und welche Vorlesun
 
 ## 2. Die Klassen
 
-Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/sturz/`, Quellen in `src/`. Header mit `#pragma once` (W02, „Header- und Quelldatei“).
+Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/sturz/`, Quellen in `src/`. Header mit Include-Guard `#ifndef STURZ_<DATEINAME>_HPP` / `#define` / `#endif` (W01, Folie 38: der Prof bevorzugt Guards vor `#pragma once`; Aufteilung Header und Quelldatei: W02).
 
 ### 2.1 Daten (`struct`, W05)
 
