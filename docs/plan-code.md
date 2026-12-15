@@ -10,7 +10,8 @@ Dieser Plan legt fest, **welche Klassen es gibt, was sie tun und welche Vorlesun
 > Laut Folie W04 S. 25 ist die **Abgabe (Code, Doku, Poster) am Freitag vor Woche 14**. Unsere Annahme: **Fr 08.01.2027, 12:00**. Das ist zwei Wochen vor der SemCon, und dazwischen liegen die Feiertage. **In ILIAS prüfen!** Der Zeitplan unten rechnet mit diesem Termin.
 
 > [!note] Entscheidungen vom 15.12.2026
-> - **Abgegeben werden die Bibliothek `sturz` und die Tests** (CMake/`ctest`). Eine PC-App (`app/`, `KonsolenMeldung`) gibt es nicht. Die Fabrikfunktion „Verfahren aus Name“ wandert deshalb in die Bibliothek.
+> - **Abgegeben werden die Bibliothek `sturz` und die Tests** (CMake/`ctest`). Die Fabrikfunktion „Verfahren aus Name“ liegt in der Bibliothek.
+> - **PC-App (`app/`)** gibt es doch: mit KI geschrieben, damit wir beide ohne Hardware entwickeln können. Ob sie abgegeben wird, ist offen (eher nicht), siehe 2.6.
 > - **`DateiQuelle` bleibt in der Bibliothek**, weil `test_dateien` sie braucht und sie reines Standard-C++ ist.
 > - **PC-Werkzeug zum Speichern der Aufnahmen** in `werkzeuge/aufnahme/`: mit viel KI geschrieben, nicht abgegeben, nicht im CMake-Build (siehe Abschnitt 2.7).
 > - Die Arbeit ist in **Arbeitspakete AP1–AP10** aufgeteilt (Abschnitt 5, Details im geteilten Dokument).
@@ -112,7 +113,8 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - Sammelt jeden Wechsel als Eintrag in einem `std::vector` (STL). Ein Eintrag ist ein kleines `struct`.
 - `const`-Methode zum Auslesen der Einträge. Damit lässt sie sich gut testen, und am Stand lässt sich später eine Statistik daraus machen (Fehlalarme, Notrufe).
 
-~~`KonsolenMeldung`~~ entfällt (15.12.): Es gibt keine PC-App. Ausgaben in den Tests laufen über `Protokoll`.
+**`KonsolenMeldung final`** (`app/`, nur PC, mit KI geschrieben)
+- Gibt den Wechsel mit `std::cout` aus. Gehört zur App, nicht zur Bibliothek. Die Tests nutzen `Protokoll`.
 
 **`WebMeldung final`** (nur `firmware/src/`)
 - Schickt den Wechsel als JSON über den WebSocket (das Format aus WLAN-Schritt 5).
@@ -142,7 +144,10 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 
 ### 2.6 Hauptprogramm (dünn)
 
-~~`app/main.cpp`~~ entfällt (15.12.): Abgegeben werden Bibliothek und Tests. Die Fabrikfunktion steht jetzt in der Bibliothek (2.3). Die Schleife „Zeile holen → Messwert/Doppeltipp“ über eine ganze Datei steckt in `test_dateien`.
+**`app/main.cpp`** (PC, CMake, mit KI geschrieben, Entscheidung 15.12.)
+- Zweck: Wir können beide ohne Hardware entwickeln. Die App spielt eine Aufnahme aus `data/` durch die Bibliothek ab und zeigt die Zustandswechsel auf der Konsole.
+- Nutzt `DateiQuelle`, die Fabrik aus der Bibliothek (2.3), `Alarmablauf` mit `KonsolenMeldung` und `Protokoll`.
+- Abgabe offen, eher nicht. Die Pflichtteile decken Bibliothek und Tests ab. Wird sie abgegeben, steht sie in der Offenlegung des KI-Einsatzes.
 
 **`firmware/src/main.cpp`** (ESP)
 - Accesspoint, Webserver und WebSocket kommen aus dem Versuch `esp/wlan-geruest` (Nachschlagewerk) und werden gezielt in den Branch `esp/firmware` übernommen. Auf `main` ist bis dahin der Sensortest bzw. die Aufzeichnungs-Firmware.
@@ -227,5 +232,5 @@ Wenn ihr den Plan so übernehmt, passe ich `architektur.md` an:
 
 1. Ist der Abgabetermin wirklich Fr 08.01.2027, 12:00?
 2. Sind Tests ohne Framework (eigene Prüffunktion, `ctest` über den Rückgabewert) in Ordnung?
-3. Reichen Bibliothek + Tests im CMake-Build (ohne eigene PC-App), während die Live-Demo auf dem ESP läuft?
+3. Reichen Bibliothek + Tests im CMake-Build, während die Live-Demo auf dem ESP läuft? Oder muss eine App mit abgegeben werden (unsere PC-App ist mit KI geschrieben)?
 4. Ist es in Ordnung, dass wir das nicht abgegebene PC-Werkzeug `werkzeuge/aufnahme/` mit viel KI schreiben? (Mail zusammen mit der schriftlichen Bestätigung der KI-Regel vom 10.12.)
