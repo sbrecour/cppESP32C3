@@ -13,3 +13,7 @@ firmware/.pio/
 # Betriebssystem
 .DS_Store
 Thumbs.db
+
+# Python (Werkzeuge)
+.venv/
+__pycache__/

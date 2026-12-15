@@ -4,15 +4,36 @@ Speichert die Messdaten der Aufzeichnungs-Firmware (USB-Seriell) als Dateien in 
 
 > **KI-Hinweis:** Dieses Werkzeug wurde mit Claude geschrieben (Entscheidung 15.12.2026, siehe `CLAUDE.md`). Es wird **nicht abgegeben** und ist nicht Teil des CMake-Builds.
 
-## Einrichten (einmal)
+## Einrichten (einmal pro Rechner)
 
 Python 3 wird gebraucht. Unter Windows bei der Installation „Add Python to PATH“ anhaken.
 
+Die Pakete kommen in eine eigene Umgebung (`.venv`) im Werkzeug-Ordner, nicht ins System-Python. Die Umgebung liegt nicht im Git (`.gitignore`), jeder legt sie selbst an. Aus dem Hauptordner des Repos:
+
+**Linux:**
+
 ```bash
-pip install -r werkzeuge/aufnahme/requirements.txt
+python3 -m venv werkzeuge/aufnahme/.venv
+werkzeuge/aufnahme/.venv/bin/pip install -r werkzeuge/aufnahme/requirements.txt
+```
+
+**Windows (PowerShell):**
+
+```powershell
+py -m venv werkzeuge\aufnahme\.venv
+werkzeuge\aufnahme\.venv\Scripts\pip install -r werkzeuge\aufnahme\requirements.txt
 ```
 
 `matplotlib` ist nur für das Diagramm nötig. Ohne wird das Diagramm übersprungen.
+
+**Starten** immer mit dem Python aus der Umgebung:
+
+| System | Befehl |
+|---|---|
+| Linux | `werkzeuge/aufnahme/.venv/bin/python werkzeuge/aufnahme/aufnahme.py` |
+| Windows | `werkzeuge\aufnahme\.venv\Scripts\python werkzeuge\aufnahme\aufnahme.py` |
+
+Alternativ die Umgebung einmal pro Terminal aktivieren (`source werkzeuge/aufnahme/.venv/bin/activate` bzw. `werkzeuge\aufnahme\.venv\Scripts\Activate.ps1`), dann reicht `python werkzeuge/aufnahme/aufnahme.py`. In VS Code: „Python: Select Interpreter“ → `.venv` aus `werkzeuge/aufnahme`.
 
 ## Aufnehmen
 
@@ -20,8 +41,10 @@ pip install -r werkzeuge/aufnahme/requirements.txt
 2. Aus dem Hauptordner des Repos starten:
 
    ```bash
-   python werkzeuge/aufnahme/aufnahme.py
+   werkzeuge/aufnahme/.venv/bin/python werkzeuge/aufnahme/aufnahme.py
    ```
+
+   (Windows: siehe Tabelle oben.)
 
    Der Port wird automatisch gesucht (ESP32-C3 an der USB-Hersteller-ID). Sonst angeben: `--port COM5` (Windows) bzw. `--port /dev/ttyACM0` (Linux).
 3. Ablauf je Aufnahme:
@@ -37,7 +60,7 @@ Gespeichert werden nur gültige Zeilen (`M;<millis>;<ax>;<ay>;<az>` und `T;<mill
 ## Vorhandene Aufnahmen ansehen
 
 ```bash
-python werkzeuge/aufnahme/aufnahme.py --zeigen data/sturz-vorwaerts_01.txt
+werkzeuge/aufnahme/.venv/bin/python werkzeuge/aufnahme/aufnahme.py --zeigen data/sturz-vorwaerts_01.txt
 ```
 
 Mehrere Dateien gehen auch (`data/sturz-*.txt`). Mit `--ohne-diagramm` nur die Statistik.
