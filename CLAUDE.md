@@ -12,12 +12,16 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
 - Im Zweifel (wird das schon eine ganze Funktion?): fragen, statt zu schreiben.
 - Weiterhin erlaubt: Konzepte und Fehlermeldungen erklären, auf Doku und Beispiele verweisen, Konfiguration (`platformio.ini`, `CMakeLists.txt`) erklären und anpassen, Notizen und Pläne pflegen, bauen, hochladen und testen.
 - **Ausnahme Anleitung (Entscheidung Cedric, 02.12.2026, erweitert 10.12.2026):** Im geteilten Dokument dürfen vollständige Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Entweder im Tab „Lösungen“ oder direkt im jeweiligen Tab am Ende des Schritts, dann zugeklappt (z. B. Tab „ESP: WLAN-Gerüst“). Wo Lösungen stehen, steht ein KI-Hinweis. Diese Lösungen tippen wir selbst in die Projektdateien, sie werden nicht von der KI dorthin kopiert.
+- **Ausnahme Werkzeug „Aufnahme“ (Entscheidung 15.12.2026):** Das PC-Werkzeug in `werkzeuge/aufnahme/` (seriellen Port lesen, Aufnahmen in `data/` speichern) darf die KI weitgehend schreiben. Es wird nicht abgegeben und liegt außerhalb von `src/`, `app/` und dem CMake-Build. Offen: Prof per Mail fragen, ob das okay ist. Kommt in die Offenlegung des KI-Einsatzes.
 
 ## Wo was liegt
 
 - **Schritt-für-Schritt-Anleitung bis zum Steckbrett-Test** (geteiltes Dokument, wird live abgehakt): https://claude.ai/artifact/VF2CSYPnMURGRm9Kiv6B5n
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
 - **Plan WLAN-Accesspoint mit Webseite (für Einsteiger, Bausteine, Bibliotheken, Reihenfolge):** `docs/plan-wlan.md`. Bei Änderungen am Vorgehen dort mitpflegen.
+- **Plan Code-Aufbau (Klassen, Vorlesungsbezug W02–W08, Tests, Arbeitspakete, Zeitplan bis zur Abgabe):** `docs/plan-code.md`. Bei Änderungen an Klassen oder Reihenfolge dort mitpflegen.
+- **Arbeitspakete Bibliothek `sturz`** (geteiltes Dokument mit Wer-Auswahl und Checklisten, AP1–AP10, Abschnitt „Heute, 15.12.“ für die Aufnahmen): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
+  Ebenfalls ein Claude-Docs-Dokument: nur über den Claude-Docs-Connector lesen und bearbeiten.
 - **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
 
@@ -58,7 +62,8 @@ ADXL345 ──I²C──► ESP32-C3: Erkennung, Countdown, Webserver ──WLAN
 - **Am Stand läuft alles auf dem ESP32** (Entscheidung 10.12.2026 nach Input vom Prof): SoftAP mit eigenem WLAN (z. B. „Sturzerkennung“), Webseite unter `192.168.4.1`. Reichweite nur dieses WLAN, kein Internet, kein Router nötig.
 - **Bibliothek `sturz`** (Erkennung, `Alarmablauf`) in reinem Standard-C++, ohne Arduino-Abhängigkeiten (kein `millis()`, `Serial`, `Wire` darin; Zeit kommt als Parameter). Sie wird zweimal gebaut: in der Firmware (PlatformIO) und auf dem PC (CMake, `ctest` mit Dateien aus `data/`). So bleiben die Pflichtteile erfüllt und Tests laufen ohne Hardware.
 - **Firmware (`firmware/`):** dünne Schicht drumherum: Sensor lesen → Bibliothek → Webseite per WebSocket. Webseite (HTML/JS) liegt im Flash (LittleFS, `firmware/data/`, hochladen mit `pio run -t uploadfs`).
-- **PC-Programm:** Tests und Abspielen aufgezeichneter Dateien. Optional Aufzeichnen über USB-Seriell.
+- **Abgabe (Entscheidung 15.12.2026):** Bibliothek `sturz` + Tests (CMake/`ctest`). Eine PC-App wird nicht abgegeben; `app/` bleibt leer. Aufgezeichnete Dateien laufen in `test_dateien` über `DateiQuelle`.
+- **Werkzeug `werkzeuge/aufnahme/`** (nicht abgegeben, nicht im CMake-Build): liest den seriellen Port und speichert Aufnahmen als `data/<szenario>_<nr>.txt`.
 - Browser spielt Ton erst nach einer Berührung der Seite ab → „Start“-Knopf auf der Webseite.
 
 Zeilenformat (aufgezeichnete Dateien in `data/` und USB-Ausgabe der Firmware beim Aufzeichnen):
@@ -68,7 +73,7 @@ Zeilenformat (aufgezeichnete Dateien in `data/` und USB-Ausgabe der Firmware bei
 | `M;<millis>;<ax>;<ay>;<az>` | Messwert, 100 Hz, Werte in g |
 | `T;<millis>` | Doppeltippen erkannt |
 
-Geplante Klassen (nur Skizze): `Messquelle` (`SensorQuelle` auf dem ESP, `DateiQuelle` auf dem PC), `Erkennungsverfahren` (`AufprallErkennung`, `PhasenErkennung`, später `LageErkennung`), `Benachrichtigung` (`WebMeldung` auf dem ESP, `Protokoll`, `KonsolenMeldung` auf dem PC). Vorschlag: Zustandsautomat als eigene Klasse `Alarmablauf` in der Bibliothek (testbar), `main` bzw. `loop()` nur Quelle wählen, Objekte erzeugen, Schleife. Klassen mit Arduino-Abhängigkeit (`SensorQuelle`, `WebMeldung`) liegen in der Firmware, nicht in der Bibliothek.
+Geplante Klassen (nur Skizze): `Messquelle` (`SensorQuelle` auf dem ESP, `DateiQuelle` auf dem PC), `Erkennungsverfahren` (`AufprallErkennung`, `PhasenErkennung`, später `LageErkennung`), `Benachrichtigung` (`WebMeldung` auf dem ESP, `Protokoll` in der Bibliothek; `KonsolenMeldung` entfällt seit 15.12.). Zustandsautomat als eigene Klasse `Alarmablauf` in der Bibliothek (testbar), `loop()` nur Objekte erzeugen und Schleife. Die Fabrikfunktion „Verfahren aus Name“ liegt in der Bibliothek. `DateiQuelle` bleibt in der Bibliothek (reines Standard-C++, `test_dateien` braucht sie). Klassen mit Arduino-Abhängigkeit (`SensorQuelle`, `WebMeldung`) liegen in der Firmware, nicht in der Bibliothek. Details: `docs/plan-code.md`.
 
 **UML (Klassen- und Zustandsdiagramm, Mermaid):** `docs/architektur.md`. Beim Ändern der Klassen dort mitpflegen.
 
@@ -81,7 +86,8 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 | Ordner | Inhalt |
 |---|---|
 | `include/sturz/`, `src/` | Bibliothek `sturz` (Header bzw. Quellen), eingebunden als `#include "sturz/..."` |
-| `app/` | Hauptprogramm |
+| `app/` | leer (seit 15.12. keine PC-App in der Abgabe) |
+| `werkzeuge/aufnahme/` | PC-Werkzeug zum Speichern der Aufnahmen, nicht abgegeben, nicht im CMake-Build |
 | `tests/` | Testprogramm (`ctest`) |
 | `firmware/` | eigenes PlatformIO-Projekt, **nicht** Teil des CMake-Builds; bindet die Bibliothek `sturz` mit ein (wie genau, z. B. `lib_extra_dirs` / `library.json`, noch offen) |
 | `firmware/data/` | Webseite (HTML/JS) für LittleFS |
@@ -91,18 +97,29 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 
 `build/` und `firmware/.pio/` sind in `.gitignore`. `.gitkeep`-Dateien halten leere Ordner im Repo und können weg, sobald etwas drinliegt.
 
+## Git-Ablauf (seit 15.12.2026)
+
+- `main` bleibt lauffähig. Pro Aufgabe ein kurzlebiger Branch (z. B. `esp/aufzeichnen`, `werkzeug/aufnahme`, `daten/aufnahmen-1`, `sturz/ap1-geruest`, `sturz/ap2-zeile`), Merge per Pull Request mit kurzem Review.
+- Nicht direkt auf `main` pushen.
+- `esp/wlan-geruest` ist ein Versuch (Accesspoint, LittleFS-Webseite, WebSocket, 8,5 dBm) und bleibt als Nachschlagewerk. Er war schon auf `main` gelandet und wurde per PR #1 dort wieder zurückgenommen (Doku blieb). Die WLAN-Teile kommen später gezielt in einen neuen Branch `esp/firmware` (von `main`).
+
 ## Bewusste Entscheidungen (nicht neu aufrollen ohne Grund)
 
 - **Seit 10.12.2026:** Logik und Webseite laufen auf dem ESP32 als WLAN-Accesspoint (Input vom Prof). Ersetzt die frühere Entscheidung „Logik auf dem PC, USB-Kabel statt Funk“.
 - Logik trotzdem als Standard-C++-Bibliothek, die auch auf dem PC mit CMake/`ctest` läuft (Pflichtteile, Tests ohne Hardware).
 - Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
 - VS Code mit PlatformIO (Firmware) und CMake Tools (PC, Tests).
+- **Seit 15.12.2026:** Abgabe = Bibliothek + Tests, keine PC-App. Fabrik in der Bibliothek, `DateiQuelle` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
 
 ## Offene Punkte
 
-- Beim Prof klären: Reicht es, wenn die Bibliothek per CMake/`ctest` auf dem PC getestet wird, aber am Stand auf dem ESP läuft? Zählt die Firmware als „App“ oder braucht es eine App im CMake-Build? Ist HTML/JS für die Webseite okay? Powerbank erlaubt?
+- Beim Prof klären: Reicht es, wenn die Bibliothek per CMake/`ctest` auf dem PC getestet wird, aber am Stand auf dem ESP läuft? Reichen Bibliothek + Tests ohne eigene PC-App? Ist HTML/JS für die Webseite okay? Powerbank erlaubt?
+- Mail an den Prof: schriftliche Bestätigung der KI-Regel vom 10.12. und ob das KI-Werkzeug `werkzeuge/aufnahme/` okay ist.
+- Für AP1: (1) Abgebrochen → Überwachen sofort oder beim nächsten Messwert? (2) Was heißt `false` bei „nächste Zeile“ für `SensorQuelle` (Sensor endet nie)? (3) Fabrik in der Bibliothek in den Headern festhalten.
 - WLAN-Reichweite des SuperMini früh testen (Antenne bei manchen Chargen schwach; oft hilft eine *niedrigere* Sendeleistung). Im Foyer ist das 2,4-GHz-Band voll.
 - Was genau zählt als KI-Nutzung?
+- Foliensätze W09–W11 fehlen noch (laut Semesterplan: Smart Pointer II, STL, Projektstruktur & Tests). Cedric sieht in ILIAS nach. Danach Tests, CMake und STL-Teil in `docs/plan-code.md` abgleichen.
+- Abgabe (Code, Doku, Poster) vermutlich **Fr 08.01.2027, 12:00** („Freitag vor Woche 14“), in ILIAS bestätigen.
 - Windows braucht für die PC-Tests einen eigenen Compiler (MSVC oder MinGW).
 
 ## Windows (Svea)
