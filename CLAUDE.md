@@ -18,6 +18,7 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
 - **Schritt-für-Schritt-Anleitung bis zum Steckbrett-Test** (geteiltes Dokument, wird live abgehakt): https://claude.ai/artifact/VF2CSYPnMURGRm9Kiv6B5n
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
 - **Plan WLAN-Accesspoint mit Webseite (für Einsteiger, Bausteine, Bibliotheken, Reihenfolge):** `docs/plan-wlan.md`. Bei Änderungen am Vorgehen dort mitpflegen.
+- **Plan Code-Aufbau (Klassen, Vorlesungsbezug W02–W08, Tests, Zeitplan bis zur Abgabe):** `docs/plan-code.md`. Bei Änderungen an Klassen oder Reihenfolge dort mitpflegen.
 - **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
 
@@ -103,6 +104,8 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - Beim Prof klären: Reicht es, wenn die Bibliothek per CMake/`ctest` auf dem PC getestet wird, aber am Stand auf dem ESP läuft? Zählt die Firmware als „App“ oder braucht es eine App im CMake-Build? Ist HTML/JS für die Webseite okay? Powerbank erlaubt?
 - WLAN-Reichweite des SuperMini früh testen (Antenne bei manchen Chargen schwach; oft hilft eine *niedrigere* Sendeleistung). Im Foyer ist das 2,4-GHz-Band voll.
 - Was genau zählt als KI-Nutzung?
+- Foliensätze W09–W11 fehlen noch (laut Semesterplan: Smart Pointer II, STL, Projektstruktur & Tests). Cedric sieht in ILIAS nach. Danach Tests, CMake und STL-Teil in `docs/plan-code.md` abgleichen.
+- Abgabe (Code, Doku, Poster) vermutlich **Fr 08.01.2027, 12:00** („Freitag vor Woche 14“), in ILIAS bestätigen.
 - Windows braucht für die PC-Tests einen eigenen Compiler (MSVC oder MinGW).
 
 ## Windows (Svea)
