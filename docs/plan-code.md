@@ -153,7 +153,7 @@ Alles in der Bibliothek `sturz` steht im Namensraum `sturz`, Header in `include/
 - Accesspoint, Webserver und WebSocket kommen aus dem Versuch `esp/wlan-geruest` (Nachschlagewerk) und werden gezielt in den Branch `esp/firmware` übernommen. Auf `main` ist bis dahin der Sensortest bzw. die Aufzeichnungs-Firmware.
 - Dazu `SensorQuelle`, `Alarmablauf` mit `WebMeldung` und die Schleife in `loop()`, getaktet auf 100 Hz.
 - Reset-Knopf der Webseite ruft „Zurücksetzen“ auf.
-- Die Bibliothek wird eingebunden, z. B. mit `lib_extra_dirs` oder einer `library.json` im Hauptordner. Das testen wir in Schritt 7.
+- Die Bibliothek wird über eine `library.json` im Hauptordner eingebunden, in `firmware/platformio.ini` per `lib_deps = sturz=symlink://../`, Plattform fest auf `espressif32 @ 9.0.0` (am 16.12. getestet: baut, C++20). Anleitung: AP1, Schritt 8.
 
 ### 2.7 Werkzeug „Aufnahme“ (`werkzeuge/aufnahme/`, wird nicht abgegeben)
 
@@ -212,10 +212,11 @@ Details, Checklisten und Wer-Zuordnung im geteilten Dokument „Arbeitspakete Bi
 | Wann | Was |
 |---|---|
 | Di 15.12. | Testdaten aufnehmen: Firmware zum Aufzeichnen (Branch `esp/aufzeichnen`) und Werkzeug (Branch `werkzeug/aufnahme`) bleiben dauerhaft auf ihren Branches und werden **nicht** nach `main` gemergt. Nur die Aufnahmen kommen per PR nach `main` (Branch `daten/aufnahmen-1` von `main`) |
-| ab Mi 16.12. | AP1 gemeinsam (`sturz/ap1-geruest`), danach parallel nach Arbeitspaketen (`sturz/ap2-zeile` …) |
+| ab Mi 16.12. | AP1 gemeinsam (`sturz/ap1-geruest`), danach parallel nach Arbeitspaketen (`sturz/ap2-zeile` …). **Jedes AP endet mit dem ESP-Check:** Wer den ESP hat, baut die neuen Teile in `firmware/check/main.cpp` ein, flasht und prüft im Monitor, erst dann wird gemergt (Anleitung: AP1, Schritt 8) |
 | bis Mi 06.01. | AP9: Abschluss und Doku |
 | **Fr 08.01., 12:00** | **Abgabe** Code (Bibliothek + Tests mit CMake), Doku, Poster A1 |
-| bis Fr 22.01. | Firmware fertig (`esp/firmware`: WLAN, `SensorQuelle`, `WebMeldung`), AP10, Stand üben, SemCon |
+| parallel ab AP1 | Firmware wächst mit (Prüf-Sketch nach AP2, AP4, AP6, AP7), daraus `esp/firmware` mit `SensorQuelle`, `WebMeldung`, WLAN |
+| bis Fr 22.01. | Firmware fertig, AP10, Stand üben, SemCon |
 
 Mindestziel für die Abgabe: AP1–AP6 und AP9. Damit sind alle Pflichtteile drin. AP7/AP8 machen die Erkennung gut, die Firmware ist für die Demo wichtig, für die Pflichtteile nicht.
 

@@ -91,7 +91,7 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 | `app/` | PC-App zum Abspielen der Aufnahmen ohne Hardware (mit KI geschrieben, Abgabe offen, eher nicht) |
 | `werkzeuge/aufnahme/` | PC-Werkzeug zum Speichern der Aufnahmen, nicht abgegeben, nicht im CMake-Build. Liegt nur auf dem Branch `werkzeug/aufnahme`, nicht auf `main` |
 | `tests/` | Testprogramm (`ctest`) |
-| `firmware/` | eigenes PlatformIO-Projekt, **nicht** Teil des CMake-Builds; bindet die Bibliothek `sturz` mit ein (wie genau, z. B. `lib_extra_dirs` / `library.json`, noch offen) |
+| `firmware/` | eigenes PlatformIO-Projekt, **nicht** Teil des CMake-Builds; bindet die Bibliothek `sturz` über `library.json` im Hauptordner und `lib_deps = sturz=symlink://../` ein; Env `check` baut den Prüf-Sketch `firmware/check/main.cpp` (ESP-Check nach jedem AP) |
 | `firmware/data/` | Webseite (HTML/JS) für LittleFS |
 | `data/` | aufgezeichnete Szenarien im Zeilenformat (für Tests und App) |
 | `hardware/gehaeuse/`, `hardware/platine/` | CAD/.stl fürs Gehäuse, Lochraster-Skizzen |
