@@ -13,6 +13,7 @@ namespace sturz {
         public:
         virtual ~Messquelle() = default;
 
+        // Gibt false zurück, wenn es keine Daten mehr gibt.
         virtual bool naechsteZeile(Zeile& zeile) = 0;
 
     };

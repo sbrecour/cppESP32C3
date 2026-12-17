@@ -7,6 +7,10 @@
 #include "sturz/benachrichtigung.h"
 #include "sturz/messquelle.h"
 #include "sturz/erkennungsverfahren.h"
+#include "sturz/aufprallerkennung.h"
+#include "sturz/phasenerkennung.h"
+#include "sturz/dateiquelle.h"
+#include "sturz/protokoll.h"
 
 int main() {
     return 0;
