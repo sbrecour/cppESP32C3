@@ -14,27 +14,6 @@ add_library(sturz
     src/protokoll.cpp
     src/alarmablauf.cpp
     src/fabrik.cpp
-        tests/test_header.cpp
-        src/messwert.cpp
-        include/sturz/messwert.h
-        include/sturz/zustand.h
-        include/sturz/zeile.h
-        include/sturz/messquelle.h
-        include/sturz/dateiquelle.h
-        include/sturz/erkennungsverfahren.h
-        include/sturz/aufprallerkennung.h
-        include/sturz/phasenerkennung.h
-        include/sturz/fabrik.h
-        include/sturz/benachrichtigung.h
-        include/sturz/protokoll.h
-        include/sturz/alarmablauf.h
-        src/zeile.cpp
-        src/dateiquelle.cpp
-        src/aufprallerkennung.cpp
-        src/phasenerkennung.cpp
-        src/protokoll.cpp
-        src/alarmablauf.cpp
-        src/fabrik.cpp
 )
 target_include_directories(sturz PUBLIC include)
 
