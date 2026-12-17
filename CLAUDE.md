@@ -21,7 +21,7 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
 - **Plan WLAN-Accesspoint mit Webseite (für Einsteiger, Bausteine, Bibliotheken, Reihenfolge):** `docs/plan-wlan.md`. Bei Änderungen am Vorgehen dort mitpflegen.
 - **Plan Code-Aufbau (Klassen, Vorlesungsbezug W02–W08, Tests, Arbeitspakete, Zeitplan bis zur Abgabe):** `docs/plan-code.md`. Bei Änderungen an Klassen oder Reihenfolge dort mitpflegen.
-- **Arbeitspakete Bibliothek `sturz`** (geteiltes Dokument mit Wer-Auswahl und Checklisten, AP1–AP10, Abschnitt „Heute, 15.12.“ für die Aufnahmen): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
+- **Arbeitspakete Bibliothek `sturz`** (geteiltes Dokument mit Wer-Auswahl und Checklisten, AP1–AP10, dazu Firmware F1–F5 und Webseite W1–W5, Abschnitt „Heute, 15.12.“ für die Aufnahmen): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
   Ebenfalls ein Claude-Docs-Dokument: nur über den Claude-Docs-Connector lesen und bearbeiten.
 - **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
@@ -117,6 +117,7 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
 - **Seit 17.12.2026:** CLion für Bibliothek und Tests (CMake-Projekt im Hauptordner, wir kennen IntelliJ). Firmware weiter mit PlatformIO (VS Code oder `pio` im Terminal).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests. PC-App mit KI zum Entwickeln ohne Hardware, Abgabe offen (eher nicht). Fabrik in der Bibliothek, `DateiQuelle` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
+- **Seit 17.12.2026:** Cedric macht die Firmware und hat den ESP (F1–F5), Svea macht die Webseite (W1–W5, darf laut Herrn Graf mit KI entstehen, KI-Einsatz mit Modell dokumentieren). Verbunden sind beide nur über die WebSocket-Nachrichten in `docs/plan-wlan.md`, Abschnitt 5; Änderungen daran nur gemeinsam.
 
 ## Offene Punkte
 
