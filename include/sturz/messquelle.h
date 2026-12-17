@@ -5,4 +5,19 @@
 #ifndef CPPESP32C3_MESSQUELLE_H
 #define CPPESP32C3_MESSQUELLE_H
 
+#include "sturz/zeile.h"
+
+namespace sturz {
+
+    class Messquelle {
+        public:
+        virtual ~Messquelle() = default;
+
+        virtual bool naechsteZeile(Zeile& zeile) = 0;
+
+    };
+
+
+}
+
 #endif //CPPESP32C3_MESSQUELLE_H

@@ -4,6 +4,9 @@
 
 #include "sturz/messwert.h"
 #include "sturz/zeile.h"
+#include "sturz/benachrichtigung.h"
+#include "sturz/messquelle.h"
+#include "sturz/erkennungsverfahren.h"
 
 int main() {
     return 0;
