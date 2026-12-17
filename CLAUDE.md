@@ -115,7 +115,7 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - **Seit 10.12.2026:** Logik und Webseite laufen auf dem ESP32 als WLAN-Accesspoint (Input vom Prof). Ersetzt die frühere Entscheidung „Logik auf dem PC, USB-Kabel statt Funk“.
 - Logik trotzdem als Standard-C++-Bibliothek, die auch auf dem PC mit CMake/`ctest` läuft (Pflichtteile, Tests ohne Hardware).
 - Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
-- VS Code mit PlatformIO (Firmware) und CMake Tools (PC, Tests).
+- **Seit 17.12.2026:** CLion für Bibliothek und Tests (CMake-Projekt im Hauptordner, wir kennen IntelliJ). Firmware weiter mit PlatformIO (VS Code oder `pio` im Terminal).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests. PC-App mit KI zum Entwickeln ohne Hardware, Abgabe offen (eher nicht). Fabrik in der Bibliothek, `DateiQuelle` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
 
 ## Offene Punkte
@@ -127,10 +127,11 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - Was genau zählt als KI-Nutzung?
 - Foliensätze W09–W11 fehlen noch (laut Semesterplan: Smart Pointer II, STL, Projektstruktur & Tests). Cedric sieht in ILIAS nach. Danach Tests, CMake und STL-Teil in `docs/plan-code.md` abgleichen.
 - Abgabe (Code, Doku, Poster) vermutlich **Fr 08.01.2027, 12:00** („Freitag vor Woche 14“), in ILIAS bestätigen.
-- Windows braucht für die PC-Tests einen eigenen Compiler (MSVC oder MinGW).
 
 ## Windows (Svea)
 
+- CLion bringt CMake und einen Compiler mit: Toolchain „MinGW (bundled)“ (*Settings → Build, Execution, Deployment → Toolchains*). Nichts extra installieren.
+- `.gitattributes` hält `data/*.txt` und `tests/daten/*.txt` auch unter Windows auf LF.
 - Kein Treiber nötig (SuperMini meldet sich als Standard-USB-Seriell-Gerät). Port heißt `COMx`, siehe Geräte-Manager.
 - Keine Umlaute oder Leerzeichen im Projektpfad (PlatformIO).
 - Nur ein Programm darf den COM-Port gleichzeitig offen haben.
