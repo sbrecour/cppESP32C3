@@ -13,6 +13,7 @@
 #include "sturz/protokoll.h"
 #include "sturz/alarmablauf.h"
 #include "sturz/fabrik.h"
+#include "sturz/zustand.h"
 
 int main() {
     return 0;
