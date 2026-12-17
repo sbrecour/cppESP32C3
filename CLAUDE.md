@@ -12,7 +12,7 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
 - Im Zweifel (wird das schon eine ganze Funktion?): fragen, statt zu schreiben.
 - Weiterhin erlaubt: Konzepte und Fehlermeldungen erklären, auf Doku und Beispiele verweisen, Konfiguration (`platformio.ini`, `CMakeLists.txt`) erklären und anpassen, Notizen und Pläne pflegen, bauen, hochladen und testen.
 - **Ausnahme Anleitung (Entscheidung Cedric, 02.12.2026, erweitert 10.12.2026):** Im geteilten Dokument dürfen vollständige Lösungen mit Code stehen, nach dem Muster Aufgabe → Denkfragen → Lösung. Entweder im Tab „Lösungen“ oder direkt im jeweiligen Tab am Ende des Schritts, dann zugeklappt (z. B. Tab „ESP: WLAN-Gerüst“). Wo Lösungen stehen, steht ein KI-Hinweis. Diese Lösungen tippen wir selbst in die Projektdateien, sie werden nicht von der KI dorthin kopiert.
-- **Ausnahme Werkzeug „Aufnahme“ (Entscheidung 15.12.2026):** Das PC-Werkzeug in `werkzeuge/aufnahme/` (seriellen Port lesen, Aufnahmen in `data/` speichern) darf die KI weitgehend schreiben. Es wird nicht abgegeben und liegt außerhalb von `src/`, `app/` und dem CMake-Build. Offen: Prof per Mail fragen, ob das okay ist. Kommt in die Offenlegung des KI-Einsatzes.
+- **Ausnahme Werkzeug „Aufnahme“ (Entscheidung 15.12.2026):** Das PC-Werkzeug in `werkzeuge/aufnahme/` (seriellen Port lesen, Aufnahmen in `data/` speichern) darf die KI weitgehend schreiben. Es wird nicht abgegeben und liegt außerhalb von `src/`, `app/` und dem CMake-Build. Mit dem Prof am 17.12.2026 besprochen. Kommt in die Offenlegung des KI-Einsatzes.
 
 ## Wo was liegt
 
@@ -30,7 +30,7 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
 Hausnotruf-Demonstrator: Ein Beschleunigungssensor in einer Puppe erkennt Stürze. Der ESP32 spannt ein eigenes WLAN auf und zeigt auf einer Webseite (Handy/Laptop der Besucher) einen Countdown mit Ansage. Zweimal aufs Gerät tippen = „Mir geht's gut“ (Abbruch), sonst „Notruf ausgelöst“ (simuliert). Am Stand versuchen Besucher, Fehlalarme auszulösen.
 
 - Prüfungsleistung, 40 % der Modulnote. Präsentation: SemCon, **Fr 22.01.2027, 11:00–14:30**, TechCampus Foyer.
-- Pflicht im Code: Klassenhierarchie mit Polymorphie, Smart Pointer, STL-Container, Tests (`ctest`), CMake (Bibliothek + App + Tests).
+- Pflicht im Code (Stand 17.12.2026): Vererbung und Polymorphie, dazu 2 bis 3 programmatische Tests (laufen auf dem ESP, Tab „Testen“ auf der Webseite). Smart Pointer und STL-Container sind keine Pflicht mehr. Ob CMake/`ctest` noch abgegeben wird, ist offen.
 - Umfang bewusst klein halten (wir schreiben alles selbst).
 
 ## Hardware
@@ -110,11 +110,11 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 - Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
 - VS Code mit PlatformIO (Firmware) und CMake Tools (PC, Tests).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests, keine PC-App. Fabrik in der Bibliothek, `DateiQuelle` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
+- **Seit 17.12.2026 (Gespräch mit Herrn Graf):** Pflicht sind nur noch Vererbung und Polymorphie; STL-Container und Smart Pointer sind keine Pflicht mehr. Tests laufen auf dem ESP, als eigener Tab „Testen“ auf der Webseite mit festen Daten; 2 bis 3 programmatische Tests reichen. Die Bibliothek auf dem PC zu bauen ist damit nicht mehr richtig nötig. Die Webseite darf weitgehend mit KI entstehen, der Fokus liegt auf C++ und Verständnis; dafür KI-Modell bzw. Sprachmodell in der Doku angeben. Die Bibliothek fand er gut. Er weiß, wie wir mit dem geteilten Dokument und den Lösungen arbeiten (Mail damit erledigt).
 
 ## Offene Punkte
 
-- Beim Prof klären: Reicht es, wenn die Bibliothek per CMake/`ctest` auf dem PC getestet wird, aber am Stand auf dem ESP läuft? Reichen Bibliothek + Tests ohne eigene PC-App? Ist HTML/JS für die Webseite okay? Powerbank erlaubt?
-- Mail an den Prof: schriftliche Bestätigung der KI-Regel vom 10.12. und ob das KI-Werkzeug `werkzeuge/aufnahme/` okay ist.
+- Gehört CMake/`ctest` noch zur Abgabe, oder nur noch für uns (seit 17.12. laufen die Tests auf dem ESP)? Powerbank erlaubt?
 - Für AP1: (1) Abgebrochen → Überwachen sofort oder beim nächsten Messwert? (2) Was heißt `false` bei „nächste Zeile“ für `SensorQuelle` (Sensor endet nie)? (3) Fabrik in der Bibliothek in den Headern festhalten.
 - WLAN-Reichweite des SuperMini früh testen (Antenne bei manchen Chargen schwach; oft hilft eine *niedrigere* Sendeleistung). Im Foyer ist das 2,4-GHz-Band voll.
 - Was genau zählt als KI-Nutzung?
