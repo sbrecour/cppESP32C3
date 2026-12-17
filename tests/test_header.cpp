@@ -11,6 +11,8 @@
 #include "sturz/phasenerkennung.h"
 #include "sturz/dateiquelle.h"
 #include "sturz/protokoll.h"
+#include "sturz/alarmablauf.h"
+#include "sturz/fabrik.h"
 
 int main() {
     return 0;
