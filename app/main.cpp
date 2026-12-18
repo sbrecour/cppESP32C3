@@ -2,51 +2,32 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <utility>
 
-#include "konsolenmeldung.hpp"
-#include "sturz/alarmablauf.hpp"
-#include "sturz/aufprallerkennung.hpp"
-#include "sturz/dateiquelle.hpp"
-#include "sturz/erkennungsverfahren.hpp"
-#include "sturz/messquelle.hpp"
-#include "sturz/phasenerkennung.hpp"
-#include "sturz/zeile.hpp"
-
-namespace {
-
-std::unique_ptr<sturz::Erkennungsverfahren> erzeugeVerfahren(const std::string& name) {
-    if (name == "AufprallErkennung") {
-        return std::make_unique<sturz::AufprallErkennung>();
-    }
-    if (name == "PhasenErkennung") {
-        return std::make_unique<sturz::PhasenErkennung>();
-    }
-    throw std::invalid_argument("Unbekanntes Verfahren: " + name);
-}
-
-}  // namespace
+#include "consolenotifier.h"
+#include "fall/alarmsequence.h"
+#include "fall/factory.h"
+#include "fall/filesource.h"
+#include "fall/line.h"
+#include "fall/source.h"
 
 int main(int argc, char* argv[]) {
     if (argc != 3) {
-        std::cerr << "Aufruf: " << argv[0]
-                  << " <Datei> <AufprallErkennung|PhasenErkennung>\n";
+        std::cerr << "Aufruf: " << argv[0] << " <Datei> <ImpactDetector|PhaseDetector>\n";
         return 1;
     }
 
     try {
-        std::unique_ptr<sturz::Messquelle> quelle =
-            std::make_unique<sturz::DateiQuelle>(argv[1]);
+        std::unique_ptr<fall::Source> source = std::make_unique<fall::FileSource>(argv[1]);
 
-        sturz::Alarmablauf ablauf(erzeugeVerfahren(argv[2]));
-        ablauf.benachrichtigungHinzufuegen(std::make_unique<KonsolenMeldung>());
+        fall::AlarmSequence sequence(fall::createDetector(argv[2]));
+        sequence.addNotifier(std::make_unique<ConsoleNotifier>());
 
-        sturz::Zeile zeile;
-        while (quelle->naechsteZeile(zeile)) {
-            if (zeile.art == sturz::Zeilenart::Messung) {
-                ablauf.messwert(zeile.messwert);
+        fall::Line line;
+        while (source->nextLine(line)) {
+            if (line.type == fall::LineType::Measurement) {
+                sequence.measurement(line.measurement);
             } else {
-                ablauf.doppeltipp(zeile.messwert.zeit_ms);
+                sequence.doubleTap(line.measurement.time_ms);
             }
         }
     } catch (const std::exception& e) {
