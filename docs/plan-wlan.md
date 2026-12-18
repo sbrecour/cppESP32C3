@@ -123,22 +123,21 @@ Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
 ## 5. Was passiert in der Firmware? (in Worten)
 
 **Einmal beim Start (`setup()`):**
-1. Sensor einrichten: ±16 g, 100 Hz, Doppeltippen auf INT1
-2. Interrupt an GPIO5 anmelden
-3. Dateisystem (LittleFS) starten
-4. WLAN „Sturzerkennung“ aufmachen
-5. Webserver und WebSocket starten
-6. Unsere Objekte erzeugen: Detector, AlarmSequence, Benachrichtigungen
+1. Sensor einrichten: ±16 g, 100 Hz, Doppeltippen im Sensor einschalten (kein Interrupt-Pin, siehe unten)
+2. Dateisystem (LittleFS) starten
+3. WLAN „Sturzerkennung“ aufmachen
+4. Webserver und WebSocket starten
+5. Unsere Objekte erzeugen: Detector, AlarmSequence, Benachrichtigungen
 
 **Immer wieder (`loop()`):**
-1. Hat der Sensor ein Doppeltippen gemeldet? → an den AlarmSequence geben
-2. Sind 10 ms vorbei? → Messwert lesen, an den AlarmSequence geben (mit `millis()` vergleichen, **kein** `delay`)
-3. Hat jemand auf der Webseite „Reset“ gedrückt? → AlarmSequence zurücksetzen
-4. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebNotifier` schickt es an alle Browser
-5. *Optional:* Messwert als Textzeile über USB ausgeben, zum Aufzeichnen
+1. Sind 10 ms vorbei? (mit `millis()` vergleichen, **kein** `delay`) → Interrupt-Register des Sensors über I²C lesen: Doppeltippen gemeldet? → an die AlarmSequence geben. Dann Messwert lesen, an die AlarmSequence geben
+2. Hat jemand auf der Webseite „Reset“ gedrückt? → AlarmSequence zurücksetzen
+3. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebNotifier` schickt es an alle Browser
+4. *Optional:* Messwert als Textzeile über USB ausgeben, zum Aufzeichnen
 
-**Zwei Stolperfallen:**
-- In der **Interrupt-Routine** nur ein Merker-Flag setzen (als `volatile` markiert), sonst nichts. Kein I²C, kein Senden.
+**Doppeltippen ohne Interrupt-Pin (seit 15.12.2026):** INT1 kam am Steckbrett nicht an GPIO5 an, darum hängt der Sensor nur am I²C-Bus. Er merkt sich ein erkanntes Doppeltippen im Register `INT_SOURCE` (Bit 5), bis es gelesen wird; Lesen löscht die Meldung. Es geht also nichts verloren, es kommt höchstens 10 ms später an. Damit das Ereignis im Sensor eingeschaltet ist, braucht es trotzdem `setInterrupt(ADXL345_DOUBLE_TAP, …)`.
+
+**Stolperfalle:**
 - Der Webserver ruft seine Funktionen in einem **anderen Task** auf als `loop()`. Kommt „Reset“ von der Webseite, auch dort nur ein Flag setzen und in `loop()` reagieren.
 
 ### Nachrichten über den WebSocket (abgestimmt 10.12.2026)
@@ -177,7 +176,7 @@ Neue Zustände oder Felder nur gemeinsam ändern: ESP (`sendState()` in `firmwar
 | 6 | Daten aufzeichnen | ein paar Dateien in `data/`: Sturz, Hinsetzen, Hüpfen … |
 | 7 | Bibliothek in die Firmware einbinden | Firmware baut mit der Bibliothek |
 | 8 | `SensorSource`, `WebNotifier` | Puppe fällt → Webseite zeigt Countdown |
-| 9 | Doppeltippen per Interrupt | Antippen bricht den Countdown ab |
+| 9 | Doppeltippen per I²C-Abfrage | Antippen bricht den Countdown ab |
 | 10 | Webseite fertig: Ton/Sprache, Start-/Reset-Knopf, Optik | Ablauf am Handy komplett |
 | 11 | `PhaseDetector`, `Log` | weniger Fehlalarme, Ereignisse werden mitgeschrieben |
 | 12 | Probelauf mit Powerbank und mehreren Handys | läuft 3,5 h am Stück |
@@ -221,7 +220,7 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 | **LittleFS** | kleines Dateisystem im Flash-Speicher des ESP32. Dort liegt die Webseite als Datei. |
 | **Flash** | der dauerhafte Speicher des ESP32 (bleibt ohne Strom erhalten) |
 | **Captive Portal** | Trick, bei dem sich nach dem Verbinden mit dem WLAN die Seite von selbst öffnet (wie im Hotel-WLAN) |
-| **Interrupt** | Der Sensor „klingelt“ über ein Kabel (INT1 → GPIO5), wenn er ein Doppeltippen erkannt hat, statt dass der ESP ständig nachfragt |
+| **Interrupt / Abfrage (Polling)** | Eigentlich „klingelt“ der Sensor über ein Kabel (INT1), wenn er ein Doppeltippen erkannt hat. Das hat bei uns nicht geklappt, darum fragt der ESP alle 10 ms über I²C nach (Polling) |
 | **Task** | Auf dem ESP32 laufen mehrere Programmteile scheinbar gleichzeitig, z. B. `loop()` und der Webserver |
 | **Bibliothek (allgemein)** | fertiger Code, den man einbindet und aufruft |
 | **Bibliothek `fall`** | *unsere* eigene Bibliothek mit der Sturzerkennung |

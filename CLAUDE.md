@@ -51,8 +51,7 @@ Hausnotruf-Demonstrator: Ein Beschleunigungssensor in einer Puppe erkennt Stürz
 | GND, SDO | GND (Adresse `0x53`) |
 | SDA | GPIO6 |
 | SCL | GPIO7 |
-| INT1 | GPIO5 (Double-Tap-Interrupt) |
-| INT2 | GPIO10 (Reserve, derzeit ungenutzt) |
+| INT1, INT2 | nicht angeschlossen (Doppeltippen wird per I²C abgefragt, Entscheidung 15.12.2026) |
 
 Nicht GPIO8/9 für I²C. Im Code `Wire.begin(6, 7)`.
 
@@ -119,7 +118,8 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 
 - **Seit 10.12.2026:** Logik und Webseite laufen auf dem ESP32 als WLAN-Accesspoint (Input vom Prof). Ersetzt die frühere Entscheidung „Logik auf dem PC, USB-Kabel statt Funk“.
 - Logik trotzdem als Standard-C++-Bibliothek, die auch auf dem PC mit CMake/`ctest` läuft (Pflichtteile, Tests ohne Hardware).
-- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
+- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Der Sensor erkennt nur das Doppeltippen selbst.
+- **Seit 15.12.2026:** Gar kein Interrupt-Pin. Das Doppeltippen wird alle 10 ms über den I²C-Bus aus dem Interrupt-Register des ADXL345 gelesen (`INT_SOURCE`, Bit 5; Lesen löscht die Meldung). Grund: INT1 kam am Steckbrett nicht an GPIO5 an, der Sensor selbst meldete korrekt. Das Ereignis bleibt im Register, bis es gelesen wird, es geht also nichts verloren. INT1/INT2 bleiben unbeschaltet.
 - **Seit 17.12.2026:** CLion für Bibliothek und Tests (CMake-Projekt im Hauptordner, wir kennen IntelliJ). Firmware weiter mit PlatformIO (VS Code oder `pio` im Terminal).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests. PC-App mit KI zum Entwickeln ohne Hardware, Abgabe offen (eher nicht). Fabrik in der Bibliothek, `FileSource` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
 - **Seit 17.12.2026:** Cedric macht die Firmware und hat den ESP (F1–F5), Svea macht die Webseite (W1–W5, darf laut Herrn Graf mit KI entstehen, KI-Einsatz mit Modell dokumentieren). Verbunden sind beide nur über die WebSocket-Nachrichten in `docs/plan-wlan.md`, Abschnitt 5; Änderungen daran nur gemeinsam.
