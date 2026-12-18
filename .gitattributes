@@ -1,0 +1,7 @@
+# Zeilenenden: Git speichert Textdateien mit LF und wandelt sie beim Auschecken passend um.
+* text=auto
+
+# Aufnahmen und Testdaten immer mit LF, auch unter Windows.
+# Sonst haengt an jeder Zeile ein \r, und zeileZerlegen verwirft sie.
+data/*.txt text eol=lf
+tests/daten/*.txt text eol=lf

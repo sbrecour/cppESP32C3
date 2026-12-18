@@ -38,7 +38,7 @@ ADXL345 ──I²C──► ESP32-C3: Erkennung, Alarm, Webserver ──WLAN─�
                      └──USB (nur Entwicklung)──► PC: Aufzeichnen, Tests
 ```
 
-Die Bibliothek `sturz` (Standard-C++) läuft auf dem ESP32 und wird auf dem PC
+Die Bibliothek `fall` (Standard-C++) läuft auf dem ESP32 und wird auf dem PC
 mit CMake/`ctest` getestet. Details: [docs/plan-wlan.md](docs/plan-wlan.md).
 
 Aufgezeichnete Messwerte (und die USB-Ausgabe beim Aufzeichnen) als Textzeilen:
@@ -56,7 +56,7 @@ Klassen- und Zustandsdiagramm: [docs/architektur.md](docs/architektur.md)
 
 ```
 firmware/       PlatformIO-Projekt (ESP32), Webseite in firmware/data/
-include/sturz/  Header der Bibliothek
+include/fall/   Header der Bibliothek
 src/            Bibliothek
 app/            PC-Programm (Abspielen aufgezeichneter Dateien, falls nötig)
 tests/          Tests (ctest)
