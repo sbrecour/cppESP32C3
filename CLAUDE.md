@@ -21,8 +21,13 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
 - **Plan WLAN-Accesspoint mit Webseite (für Einsteiger, Bausteine, Bibliotheken, Reihenfolge):** `docs/plan-wlan.md`. Bei Änderungen am Vorgehen dort mitpflegen.
 - **Plan Code-Aufbau (Klassen, Vorlesungsbezug W02–W08, Tests, Arbeitspakete, Zeitplan bis zur Abgabe):** `docs/plan-code.md`. Bei Änderungen an Klassen oder Reihenfolge dort mitpflegen.
-- **Arbeitspakete Bibliothek `fall`** (geteiltes Dokument mit Wer-Auswahl und Checklisten, AP1–AP10, dazu Firmware F1–F5 und Webseite W1–W5, Abschnitt „Heute, 15.12.“ für die Aufnahmen): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
+- **Arbeitspakete** (geteiltes Dokument mit Wer-Auswahl und Checklisten): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
   Ebenfalls ein Claude-Docs-Dokument: nur über den Claude-Docs-Connector lesen und bearbeiten.
+  Tabs seit 18.12.2026:
+  - „Übersicht“: alle Pakete als Tabellen (Paket, Thema, Wer, Stand, Braucht) und die Termine. „Stand“ von Hand pflegen.
+  - „AP: Bibliothek“ (AP1–AP10, die Anleitungen AP1–AP4 als Unter-Tabs), „F: Firmware (Cedric)“ (F1–F5), „W: Webseite (Svea)“ (W1–W5): je Paket Wer, Ziel, Checkliste.
+  - „Fragen: Svea ↔ Cedric“ und „Notizen und Entscheidungen“ (Regeln, Entscheidungs-Tabelle, Infos von Herrn Graf, To-Dos, Archiv der Aufnahmen vom 15.12.).
+- **Fragen untereinander:** Tab „Fragen: Svea ↔ Cedric“ im selben Dokument (https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB#8545ce7c-1986). Abschnitte „An Cedric“, „An Svea“ und „Gemeinsam klären“, je Frage Datum, Bezug (AP/F/W) und Frage, die Antwort eingerückt darunter, beantwortet = abhaken. Entscheidungen daraus zusätzlich im Tab „Notizen und Entscheidungen“ eintragen, Grundsätzliches auch hier. Offene Fragen an die andere Person dort eintragen statt nur im Chat.
 - **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
 
@@ -46,8 +51,7 @@ Hausnotruf-Demonstrator: Ein Beschleunigungssensor in einer Puppe erkennt Stürz
 | GND, SDO | GND (Adresse `0x53`) |
 | SDA | GPIO6 |
 | SCL | GPIO7 |
-| INT1 | GPIO5 (Double-Tap-Interrupt) |
-| INT2 | GPIO10 (Reserve, derzeit ungenutzt) |
+| INT1, INT2 | nicht angeschlossen (Doppeltippen wird per I²C abgefragt, Entscheidung 15.12.2026) |
 
 Nicht GPIO8/9 für I²C. Im Code `Wire.begin(6, 7)`.
 
@@ -114,7 +118,8 @@ Erkennung: Sturz = Fallen (|a| < ~0,5 g) → Aufprall (> ~2,5 g, innerhalb ~0,5 
 
 - **Seit 10.12.2026:** Logik und Webseite laufen auf dem ESP32 als WLAN-Accesspoint (Input vom Prof). Ersetzt die frühere Entscheidung „Logik auf dem PC, USB-Kabel statt Funk“.
 - Logik trotzdem als Standard-C++-Bibliothek, die auch auf dem PC mit CMake/`ctest` läuft (Pflichtteile, Tests ohne Hardware).
-- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Interrupt nur fürs Doppeltippen.
+- Kein Free-Fall-Interrupt für die Erkennung (die soll im eigenen C++-Code stecken). Der Sensor erkennt nur das Doppeltippen selbst.
+- **Seit 15.12.2026:** Gar kein Interrupt-Pin. Das Doppeltippen wird alle 10 ms über den I²C-Bus aus dem Interrupt-Register des ADXL345 gelesen (`INT_SOURCE`, Bit 5; Lesen löscht die Meldung). Grund: INT1 kam am Steckbrett nicht an GPIO5 an, der Sensor selbst meldete korrekt. Das Ereignis bleibt im Register, bis es gelesen wird, es geht also nichts verloren. INT1/INT2 bleiben unbeschaltet.
 - **Seit 17.12.2026:** CLion für Bibliothek und Tests (CMake-Projekt im Hauptordner, wir kennen IntelliJ). Firmware weiter mit PlatformIO (VS Code oder `pio` im Terminal).
 - **Seit 15.12.2026:** Abgabe = Bibliothek + Tests. PC-App mit KI zum Entwickeln ohne Hardware, Abgabe offen (eher nicht). Fabrik in der Bibliothek, `FileSource` bleibt in der Bibliothek. Aufnahme-Werkzeug mit viel KI in `werkzeuge/aufnahme/`, nicht abgegeben.
 - **Seit 17.12.2026:** Cedric macht die Firmware und hat den ESP (F1–F5), Svea macht die Webseite (W1–W5, darf laut Herrn Graf mit KI entstehen, KI-Einsatz mit Modell dokumentieren). Verbunden sind beide nur über die WebSocket-Nachrichten in `docs/plan-wlan.md`, Abschnitt 5; Änderungen daran nur gemeinsam.

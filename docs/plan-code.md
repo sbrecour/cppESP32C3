@@ -71,7 +71,7 @@ Alles in der Bibliothek `fall` steht im Namensraum `fall`, Header in `include/fa
 - „Nächste Zeile“ liest Text, zerlegt ihn, fängt die Ausnahme bei kaputten Zeilen (`catch` per `const&`) und überspringt sie. Leere Zeilen und Kommentare werden ebenfalls übersprungen.
 
 **`SensorSource final`** (nur `firmware/src/`, braucht Arduino)
-- Liest den ADXL345. Wurde seit dem letzten Aufruf ein Doppeltippen gemeldet (Interrupt an GPIO5), liefert sie eine `T`-Zeile, sonst eine `M`-Zeile.
+- Liest den ADXL345. Meldet das Interrupt-Register des Sensors (per I²C gelesen, kein Interrupt-Pin, Entscheidung 15.12.2026) ein Doppeltippen, liefert sie eine `T`-Zeile, sonst eine `M`-Zeile.
 - Den Sensor (Objekt aus `ADXL345_WE`) bekommt sie geliehen per Referenz, sie besitzt ihn nicht (W08: „`T&` leiht nur“).
 - Hier gibt es keinen Text zum Zerlegen, sie baut den `Measurement` direkt.
 
