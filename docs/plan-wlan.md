@@ -16,7 +16,7 @@ Stand: 10.12.2026. Anlass: Input vom Prof. Dieser Plan ist für Einsteiger gesch
 | Stromversorgung am Stand | USB vom PC | USB-Netzteil oder **Powerbank** (beim Prof klären) |
 | Rolle des PC | Hauptprogramm | nur noch **Entwickeln und Testen** |
 
-Gleich bleiben: Hardware und Verdrahtung, die Klassenidee (Erkennung, Alarmablauf, Benachrichtigungen) und das Zeilenformat für aufgezeichnete Daten.
+Gleich bleiben: Hardware und Verdrahtung, die Klassenidee (Erkennung, AlarmSequence, Benachrichtigungen) und das Zeilenformat für aufgezeichnete Daten.
 
 ## 2. Wie es am Stand aussieht
 
@@ -46,7 +46,7 @@ Gleich bleiben: Hardware und Verdrahtung, die Klassenidee (Erkennung, Alarmablau
 
 | Baustein | Sprache | Was er tut |
 |---|---|---|
-| **Bibliothek `sturz`** | C++ (Standard) | das Herz: Sturz erkennen, Zustände (Überwachen → Countdown → Abgebrochen/Notruf), Countdown und Sperrzeit |
+| **Bibliothek `fall`** | C++ (Standard) | das Herz: Sturz erkennen, Zustände (Überwachen → Countdown → Abgebrochen/Notruf), Countdown und Sperrzeit |
 | **Tests** | C++ (Standard) | prüfen die Bibliothek auf dem PC mit aufgezeichneten Dateien aus `data/` |
 | **Firmware** | C++ (Arduino) | verbindet alles auf dem ESP32: Sensor lesen → Bibliothek → Webseite |
 | **Webseite** | HTML, CSS, JavaScript | Anzeige, Countdown, Ton, Knöpfe |
@@ -71,7 +71,7 @@ Gleich bleiben: Hardware und Verdrahtung, die Klassenidee (Erkennung, Alarmablau
 
 | Eigener Code | Sprache | Zeilen (grob geschätzt) |
 |---|---|---|
-| Bibliothek `sturz` | C++ | 400–700 |
+| Bibliothek `fall` | C++ | 400–700 |
 | Tests | C++ | 200–400 |
 | Firmware | C++ | 150–250 |
 | *evtl.* PC-App | C++ | 50–100 |
@@ -88,7 +88,7 @@ Rund **80 % unseres eigenen Codes ist C++**. Den größten Teil machen Bibliothe
 | WLAN-Accesspoint | einrichten | ½ h |
 | Webserver (Dateien ausliefern) | einrichten, nach Beispiel | ½–1 h |
 | WebSocket auf dem ESP | etwas programmieren | 2–4 h |
-| `WebMeldung` (Zustand → Nachricht) | programmieren, klein | 1–2 h |
+| `WebNotifier` (Zustand → Nachricht) | programmieren, klein | 1–2 h |
 | Webseite | programmieren (JavaScript) | 1–2 Tage |
 
 Gegenüber dem alten Plan kommen etwa **2–3 Tage** dazu. Dafür fällt das Fummeln mit der seriellen Schnittstelle unter Windows und Linux weg.
@@ -98,22 +98,22 @@ Gegenüber dem alten Plan kommen etwa **2–3 Tage** dazu. Dafür fällt das Fum
 Das ist der Trick, damit wir trotz ESP32 die Pflichtteile (CMake, `ctest`) erfüllen:
 
 ```
-                 Bibliothek „sturz“ (reines Standard-C++)
-                 Erkennung, Alarmablauf, Zeile zerlegen
+                 Bibliothek „fall“ (reines Standard-C++)
+                 Erkennung, AlarmSequence, Zeile zerlegen
                      │                          │
         gebaut mit PlatformIO           gebaut mit CMake
                      │                          │
            ┌─────────▼─────────┐      ┌─────────▼──────────┐
            │ ESP32 (am Stand)  │      │ PC (beim Entwickeln)│
-           │ + SensorQuelle    │      │ + DateiQuelle       │
-           │ + WebMeldung      │      │ + Tests (ctest)     │
+           │ + SensorSource    │      │ + FileSource       │
+           │ + WebNotifier     │      │ + Tests (ctest)     │
            └───────────────────┘      └────────────────────┘
 ```
 
 Damit das klappt, gelten drei Regeln für die Bibliothek:
 
 1. **Kein Arduino darin:** kein `#include <Arduino.h>`, kein `millis()`, `Serial` oder `Wire`. Die Zeit wird von außen übergeben.
-2. **Klassen, die Arduino brauchen**, liegen in `firmware/src/`: `SensorQuelle` (liest den ADXL345) und `WebMeldung` (schickt an den Browser). Sie erben von unseren abstrakten Klassen `Messquelle` bzw. `Benachrichtigung`.
+2. **Klassen, die Arduino brauchen**, liegen in `firmware/src/`: `SensorSource` (liest den ADXL345) und `WebNotifier` (schickt an den Browser). Sie erben von unseren abstrakten Klassen `Source` bzw. `Notifier`.
 3. **Die Bibliothek ist C++17.** Auf dem PC stellt CMake das ein (`CMAKE_CXX_STANDARD 17`). Die Firmware baut mit der Plattform `espressif32` 9.0.0 (Arduino-Core 4.0) ohnehin mit C++20 (`-std=gnu++2a`, geprüft am 10.12.2026 mit `pio run -v`). C++17-Code läuft dort also, `platformio.ini` braucht keine Einstellung. Umgekehrt baut C++20-Code, der nur auf dem ESP getestet wurde, auf dem PC nicht. Die PC-Tests fallen dann auf.
 
 **Noch offen:** Wie PlatformIO die Bibliothek findet. Eine Möglichkeit ist `lib_deps = symlink://<pfad>`. Am saubersten wäre ein eigener Ordner für die Bibliothek, den CMake und PlatformIO beide einbinden. Das entscheiden wir, bevor die ersten Dateien angelegt werden.
@@ -128,13 +128,13 @@ Klassen- und Zustandsdiagramm: [architektur.md](architektur.md)
 3. Dateisystem (LittleFS) starten
 4. WLAN „Sturzerkennung“ aufmachen
 5. Webserver und WebSocket starten
-6. Unsere Objekte erzeugen: Erkennungsverfahren, Alarmablauf, Benachrichtigungen
+6. Unsere Objekte erzeugen: Detector, AlarmSequence, Benachrichtigungen
 
 **Immer wieder (`loop()`):**
-1. Hat der Sensor ein Doppeltippen gemeldet? → an den Alarmablauf geben
-2. Sind 10 ms vorbei? → Messwert lesen, an den Alarmablauf geben (mit `millis()` vergleichen, **kein** `delay`)
-3. Hat jemand auf der Webseite „Reset“ gedrückt? → Alarmablauf zurücksetzen
-4. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebMeldung` schickt es an alle Browser
+1. Hat der Sensor ein Doppeltippen gemeldet? → an den AlarmSequence geben
+2. Sind 10 ms vorbei? → Messwert lesen, an den AlarmSequence geben (mit `millis()` vergleichen, **kein** `delay`)
+3. Hat jemand auf der Webseite „Reset“ gedrückt? → AlarmSequence zurücksetzen
+4. Hat sich der Zustand geändert (oder läuft der Countdown)? → `WebNotifier` schickt es an alle Browser
 5. *Optional:* Messwert als Textzeile über USB ausgeben, zum Aufzeichnen
 
 **Zwei Stolperfallen:**
@@ -149,10 +149,10 @@ Adresse: `ws://` + Adresse der Seite + `/ws` (also `ws://192.168.4.1/ws`). Die S
 
 | Nachricht | Bedeutung | Anzeige auf der Seite |
 |---|---|---|
-| `{"zustand":"ueberwachen"}` | alles normal | „Alles in Ordnung“ |
-| `{"zustand":"countdown","rest_ms":7300}` | Sturz erkannt, noch `rest_ms` Millisekunden bis zum Notruf | „Sturz erkannt! 8“, zählt **selbst** herunter |
-| `{"zustand":"notruf"}` | Zeit abgelaufen, Notruf (simuliert) | „Notruf ausgelöst!“ |
-| `{"zustand":"abgebrochen"}` | Doppeltippen: „Mir geht's gut“ | „Abgebrochen: Mir geht es gut“ |
+| `{"state":"monitoring"}` | alles normal | „Alles in Ordnung“ |
+| `{"state":"countdown","remaining_ms":7300}` | Sturz erkannt, noch `remaining_ms` Millisekunden bis zum Notruf | „Sturz erkannt! 8“, zählt **selbst** herunter |
+| `{"state":"emergency_call"}` | Zeit abgelaufen, Notruf (simuliert) | „Notruf ausgelöst!“ |
+| `{"state":"cancelled"}` | Doppeltippen: „Mir geht's gut“ | „Abgebrochen: Mir geht es gut“ |
 
 - Der ESP sendet nur bei einem Wechsel, nicht jede Sekunde. Beim Countdown schickt er einmal die Restzeit, die Seite zählt damit lokal (hängt eine Nachricht kurz, stimmt die Anzeige trotzdem).
 - Verbindet sich ein neuer Browser, schickt der ESP den aktuellen Stand sofort (beim Countdown mit der dann noch übrigen Restzeit).
@@ -161,9 +161,9 @@ Adresse: `ws://` + Adresse der Seite + `/ws` (also `ws://192.168.4.1/ws`). Die S
 
 | Nachricht | Wirkung |
 |---|---|
-| `reset` | zurück auf „ueberwachen“ (Knopf „Reset“) |
+| `reset` | zurück auf „monitoring“ (Knopf „Reset“) |
 
-Neue Zustände oder Felder nur gemeinsam ändern: ESP (`zustandSenden()` in `firmware/src/main.cpp`, später `WebMeldung`) und Seite (`zeigen()` in `firmware/data/index.html`) müssen zusammenpassen.
+Neue Zustände oder Felder nur gemeinsam ändern: ESP (`sendState()` in `firmware/src/main.cpp`, später `WebNotifier`) und Seite (`show()` in `firmware/data/index.html`) müssen zusammenpassen.
 
 ## 6. Reihenfolge (mit Prüfpunkten)
 
@@ -173,13 +173,13 @@ Neue Zustände oder Felder nur gemeinsam ändern: ESP (`zustandSenden()` in `fir
 | 2 | **WLAN + Testseite aus LittleFS** | Handy verbindet sich, `192.168.4.1` zeigt „Hallo“. **Reichweite im Raum testen!** |
 | 3 | WebSocket-Test | ESP schickt jede Sekunde eine Zahl, die Seite zeigt sie an |
 | 4 | PC: CMake-Gerüst, Zeile zerlegen + erster Test | `ctest` läuft grün |
-| 5 | PC: `DateiQuelle`, `AufprallErkennung`, `Alarmablauf` + Tests | Tests mit Dateien aus `data/` grün |
+| 5 | PC: `FileSource`, `ImpactDetector`, `AlarmSequence` + Tests | Tests mit Dateien aus `data/` grün |
 | 6 | Daten aufzeichnen | ein paar Dateien in `data/`: Sturz, Hinsetzen, Hüpfen … |
 | 7 | Bibliothek in die Firmware einbinden | Firmware baut mit der Bibliothek |
-| 8 | `SensorQuelle`, `WebMeldung` | Puppe fällt → Webseite zeigt Countdown |
+| 8 | `SensorSource`, `WebNotifier` | Puppe fällt → Webseite zeigt Countdown |
 | 9 | Doppeltippen per Interrupt | Antippen bricht den Countdown ab |
 | 10 | Webseite fertig: Ton/Sprache, Start-/Reset-Knopf, Optik | Ablauf am Handy komplett |
-| 11 | `PhasenErkennung`, `Protokoll` | weniger Fehlalarme, Ereignisse werden mitgeschrieben |
+| 11 | `PhaseDetector`, `Log` | weniger Fehlalarme, Ereignisse werden mitgeschrieben |
 | 12 | Probelauf mit Powerbank und mehreren Handys | läuft 3,5 h am Stück |
 
 Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Person pro Strang.
@@ -207,9 +207,9 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 | Ort | Inhalt |
 |---|---|
 | `firmware/data/` | Webseite: `index.html` (evtl. plus `.css`, `.js`, Audiodatei) |
-| `firmware/src/` | `setup()`/`loop()`, `SensorQuelle`, `WebMeldung` |
-| `firmware/platformio.ini` | zusätzlich: `board_build.filesystem = littlefs`, Webserver-Bibliotheken (erledigt), später die Bibliothek `sturz` |
-| Bibliothek, Tests, CMake | wie bisher (`include/sturz/`, `src/`, `tests/`), evtl. später in einen eigenen Ordner verschoben |
+| `firmware/src/` | `setup()`/`loop()`, `SensorSource`, `WebNotifier` |
+| `firmware/platformio.ini` | zusätzlich: `board_build.filesystem = littlefs`, Webserver-Bibliotheken (erledigt), später die Bibliothek `fall` |
+| Bibliothek, Tests, CMake | wie bisher (`include/fall/`, `src/`, `tests/`), evtl. später in einen eigenen Ordner verschoben |
 
 ## Glossar
 
@@ -224,7 +224,7 @@ Die Schritte 2–3 (ESP) und 4–5 (PC) können parallel laufen, also eine Perso
 | **Interrupt** | Der Sensor „klingelt“ über ein Kabel (INT1 → GPIO5), wenn er ein Doppeltippen erkannt hat, statt dass der ESP ständig nachfragt |
 | **Task** | Auf dem ESP32 laufen mehrere Programmteile scheinbar gleichzeitig, z. B. `loop()` und der Webserver |
 | **Bibliothek (allgemein)** | fertiger Code, den man einbindet und aufruft |
-| **Bibliothek `sturz`** | *unsere* eigene Bibliothek mit der Sturzerkennung |
+| **Bibliothek `fall`** | *unsere* eigene Bibliothek mit der Sturzerkennung |
 | **PlatformIO** | Werkzeug in VS Code, das die Firmware baut und auf den ESP32 lädt |
 | **CMake / ctest** | Werkzeuge, die auf dem PC unser C++ bauen bzw. die Tests ausführen |
 | **`lib_deps`** | Liste in `platformio.ini`, welche Bibliotheken PlatformIO herunterladen soll |
