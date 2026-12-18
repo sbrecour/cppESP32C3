@@ -21,10 +21,13 @@ Stand 10.12.2026, mit dem Prof abgesprochen (vorher: KI nur zur Recherche). Der 
   Das ist ein Claude-Docs-Dokument. Lesen und bearbeiten nur über den Claude-Docs-Connector (nicht per Web-Fetch). Zugriff nur, wenn Cedric es geteilt hat.
 - **Plan WLAN-Accesspoint mit Webseite (für Einsteiger, Bausteine, Bibliotheken, Reihenfolge):** `docs/plan-wlan.md`. Bei Änderungen am Vorgehen dort mitpflegen.
 - **Plan Code-Aufbau (Klassen, Vorlesungsbezug W02–W08, Tests, Arbeitspakete, Zeitplan bis zur Abgabe):** `docs/plan-code.md`. Bei Änderungen an Klassen oder Reihenfolge dort mitpflegen.
-- **Arbeitspakete Bibliothek `fall`** (geteiltes Dokument mit Wer-Auswahl und Checklisten, AP1–AP10, dazu Firmware F1–F5 und Webseite W1–W5, Abschnitt „Heute, 15.12.“ für die Aufnahmen): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
+- **Arbeitspakete** (geteiltes Dokument mit Wer-Auswahl und Checklisten): https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB
   Ebenfalls ein Claude-Docs-Dokument: nur über den Claude-Docs-Connector lesen und bearbeiten.
-  Aufbau seit 18.12.2026: Tab 1 beginnt mit einer Schnellübersicht (Sprunglinks). Wer und Ziel stehen je Paket sichtbar, Anleitung und Checkliste sind aufklappbar.
-- **Fragen untereinander:** Tab „Fragen: Svea ↔ Cedric“ im selben Dokument (https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB#8545ce7c-1986). Abschnitte „An Cedric“, „An Svea“ und „Gemeinsam klären“, je Frage Datum, Bezug (AP/F/W) und Frage, die Antwort eingerückt darunter, beantwortet = abhaken. Entscheidungen daraus zusätzlich in Tab 1 unter „Notizen und Entscheidungen“ eintragen, Grundsätzliches auch hier. Offene Fragen an die andere Person dort eintragen statt nur im Chat.
+  Tabs seit 18.12.2026:
+  - „Übersicht“: alle Pakete als Tabellen (Paket, Thema, Wer, Stand, Braucht) und die Termine. „Stand“ von Hand pflegen.
+  - „AP: Bibliothek“ (AP1–AP10, die Anleitungen AP1–AP4 als Unter-Tabs), „F: Firmware (Cedric)“ (F1–F5), „W: Webseite (Svea)“ (W1–W5): je Paket Wer, Ziel, Checkliste.
+  - „Fragen: Svea ↔ Cedric“ und „Notizen und Entscheidungen“ (Regeln, Entscheidungs-Tabelle, Infos von Herrn Graf, To-Dos, Archiv der Aufnahmen vom 15.12.).
+- **Fragen untereinander:** Tab „Fragen: Svea ↔ Cedric“ im selben Dokument (https://claude.ai/artifact/BoxCE2D61cZRVkFvshDLBB#8545ce7c-1986). Abschnitte „An Cedric“, „An Svea“ und „Gemeinsam klären“, je Frage Datum, Bezug (AP/F/W) und Frage, die Antwort eingerückt darunter, beantwortet = abhaken. Entscheidungen daraus zusätzlich im Tab „Notizen und Entscheidungen“ eintragen, Grundsätzliches auch hier. Offene Fragen an die andere Person dort eintragen statt nur im Chat.
 - **Verdrahtungsplan:** `docs/verdrahtung.drawio.svg` (SVG-Bild mit eingebettetem draw.io-Modell im Attribut `content`; wird in VS Code mit der Erweiterung „Draw.io Integration“ bearbeitet). Beim Ändern Bild und Modell konsistent halten.
 - Ausführliche Projektnotizen liegen in Cedrics Obsidian-Vault (nicht im Repo). Das Wichtigste daraus steht hier.
 
