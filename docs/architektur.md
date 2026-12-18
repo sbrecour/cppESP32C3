@@ -2,7 +2,7 @@
 
 Skizze zur Orientierung, kein fester Entwurf. Namen und Details legen wir beim Programmieren fest.
 
-**Seit 10.12.2026:** Am Stand läuft alles auf dem ESP32 (WLAN-Accesspoint, Webseite). Die Bibliothek `sturz` bleibt reines Standard-C++ und wird zusätzlich auf dem PC mit CMake/`ctest` gebaut.
+**Seit 10.12.2026:** Am Stand läuft alles auf dem ESP32 (WLAN-Accesspoint, Webseite). Die Bibliothek `fall` bleibt reines Standard-C++ und wird zusätzlich auf dem PC mit CMake/`ctest` gebaut.
 
 ## Grundidee
 
@@ -11,9 +11,9 @@ Drei austauschbare Rollen (Polymorphie), die Schleife kennt nur die Oberklassen:
 
 | Rolle | Frage | Varianten |
 |---|---|---|
-| `Messquelle` | Was ist der nächste Messwert? | `SensorQuelle` (ESP, ADXL345 live), `DateiQuelle` (PC, Aufnahme aus `data/`) |
-| `Erkennungsverfahren` | Ist das gerade ein Sturz? | `AufprallErkennung`, `PhasenErkennung`, später `LageErkennung` |
-| `Benachrichtigung` | Wem sage ich, was passiert ist? | `WebMeldung` (ESP, WebSocket an den Browser), `KonsolenMeldung` (PC), `Protokoll` |
+| `Source` | Was ist der nächste Messwert? | `SensorSource` (ESP, ADXL345 live), `FileSource` (PC, Aufnahme aus `data/`) |
+| `Detector` | Ist das gerade ein Sturz? | `ImpactDetector`, `PhaseDetector`, später `OrientationDetector` |
+| `Notifier` | Wem sage ich, was passiert ist? | `WebNotifier` (ESP, WebSocket an den Browser), `ConsoleNotifier` (PC), `Log` |
 
 ## Klassendiagramm
 
@@ -21,120 +21,120 @@ Drei austauschbare Rollen (Polymorphie), die Schleife kennt nur die Oberklassen:
 classDiagram
     direction LR
 
-    class Messwert {
+    class Measurement {
         <<struct>>
-        +zeit_ms unsigned long
+        +time_ms unsigned long
         +ax, ay, az double
-        +betrag() double
+        +magnitude() double
     }
-    class Zeile {
+    class Line {
         <<struct>>
-        +art Zeilenart
-        +messwert Messwert
+        +type LineType
+        +measurement Measurement
     }
-    class Zustand {
+    class State {
         <<enumeration>>
-        Ueberwachen
+        Monitoring
         Countdown
-        Abgebrochen
-        Notruf
+        Cancelled
+        EmergencyCall
     }
-    class zeileZerlegen {
+    class parseLine {
         <<freie Funktion>>
-        +zeileZerlegen(text) Zeile
+        +parseLine(text) Line
     }
-    class erzeugeVerfahren {
+    class createDetector {
         <<Fabrik>>
-        +erzeugeVerfahren(name) unique_ptr~Erkennungsverfahren~
+        +createDetector(name) unique_ptr~Detector~
     }
 
-    class Messquelle {
+    class Source {
         <<abstract>>
-        +naechsteZeile(Zeile&) bool
+        +nextLine(Line&) bool
     }
-    class SensorQuelle
-    class DateiQuelle {
-        -datei ifstream
+    class SensorSource
+    class FileSource {
+        -file ifstream
     }
-    Messquelle <|-- SensorQuelle
-    Messquelle <|-- DateiQuelle
+    Source <|-- SensorSource
+    Source <|-- FileSource
 
-    class Erkennungsverfahren {
+    class Detector {
         <<abstract>>
-        +verarbeiten(Messwert) bool
-        +zuruecksetzen()
+        +process(Measurement) bool
+        +reset()
         +name() string
     }
-    class AufprallErkennung {
-        -schwelle_g double
+    class ImpactDetector {
+        -threshold_g double
     }
-    class PhasenErkennung {
+    class PhaseDetector {
         -phase Phase
-        -fall_g, aufprall_g double
-        -fenster_ms unsigned long
+        -fall_g, impact_g double
+        -window_ms unsigned long
     }
-    class LageErkennung
-    Erkennungsverfahren <|-- AufprallErkennung
-    Erkennungsverfahren <|-- PhasenErkennung
-    PhasenErkennung <|-- LageErkennung
-    erzeugeVerfahren ..> Erkennungsverfahren : erzeugt
+    class OrientationDetector
+    Detector <|-- ImpactDetector
+    Detector <|-- PhaseDetector
+    PhaseDetector <|-- OrientationDetector
+    createDetector ..> Detector : erzeugt
 
-    class Benachrichtigung {
+    class Notifier {
         <<abstract>>
-        +zustandGewechselt(Zustand, zeit_ms, verfahren)
+        +stateChanged(State, time_ms, detector)
     }
-    class WebMeldung
-    class KonsolenMeldung
-    class Protokoll {
-        -liste vector~Eintrag~
-        +eintraege() vector~Eintrag~
+    class WebNotifier
+    class ConsoleNotifier
+    class Log {
+        -entryList vector~Entry~
+        +entries() vector~Entry~
     }
-    Benachrichtigung <|-- WebMeldung
-    Benachrichtigung <|-- KonsolenMeldung
-    Benachrichtigung <|-- Protokoll
+    Notifier <|-- WebNotifier
+    Notifier <|-- ConsoleNotifier
+    Notifier <|-- Log
 
-    class Alarmablauf {
-        -aktuell Zustand
-        -sturzzeit_ms unsigned long
-        -countdown_ms, sperrzeit_ms unsigned long
-        +messwert(Messwert)
-        +doppeltipp(zeit_ms)
-        +zuruecksetzen()
-        +zustand() Zustand
-        +restzeit_ms(jetzt_ms) unsigned long
+    class AlarmSequence {
+        -current State
+        -fallTime_ms unsigned long
+        -countdown_ms, lockout_ms unsigned long
+        +measurement(Measurement)
+        +doubleTap(time_ms)
+        +reset()
+        +state() State
+        +remaining_ms(now_ms) unsigned long
     }
-    Alarmablauf *-- "1" Erkennungsverfahren : unique_ptr
-    Alarmablauf *-- "1..*" Benachrichtigung : vector von unique_ptr
-    Alarmablauf --> Zustand
-    Alarmablauf ..> Messwert
-    DateiQuelle ..> zeileZerlegen
+    AlarmSequence *-- "1" Detector : unique_ptr
+    AlarmSequence *-- "1..*" Notifier : vector von unique_ptr
+    AlarmSequence --> State
+    AlarmSequence ..> Measurement
+    FileSource ..> parseLine
 
     class main {
         <<firmware loop() / app/main.cpp>>
     }
-    main *-- "1" Messquelle : unique_ptr
-    main *-- "1" Alarmablauf
-    main ..> erzeugeVerfahren
+    main *-- "1" Source : unique_ptr
+    main *-- "1" AlarmSequence
+    main ..> createDetector
 ```
 
-Stand 16.12.2026: abgeglichen mit den Headern aus AP1. Attribute heißen `aktuell` und `liste`, weil C++ kein Attribut mit demselben Namen wie eine Methode erlaubt. `LageErkennung` ist eine Ausbaustufe. `SensorQuelle` und `WebMeldung` brauchen Arduino-Bibliotheken und liegen deshalb in `firmware/`, alle anderen Klassen in der Bibliothek. Die Ansage (Ton) macht der Browser.
+Stand 16.12.2026: abgeglichen mit den Headern aus AP1. Attribute heißen `current` und `entryList`, weil C++ kein Attribut mit demselben Namen wie eine Methode erlaubt. `OrientationDetector` ist eine Ausbaustufe. `SensorSource` und `WebNotifier` brauchen Arduino-Bibliotheken und liegen deshalb in `firmware/`, alle anderen Klassen in der Bibliothek. Die Ansage (Ton) macht der Browser.
 
-**Vorschlag `Alarmablauf`:** Den Zustandsautomaten in eine eigene Klasse der Bibliothek stecken statt direkt in `main`. Dann lassen sich Countdown und Sperrzeit mit `ctest` prüfen, und `main` bleibt kurz.
+**Vorschlag `AlarmSequence`:** Den Zustandsautomaten in eine eigene Klasse der Bibliothek stecken statt direkt in `main`. Dann lassen sich Countdown und Sperrzeit mit `ctest` prüfen, und `main` bleibt kurz.
 
-## Zustandsdiagramm (Alarmablauf)
+## Zustandsdiagramm (AlarmSequence)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Ueberwachen
-    Ueberwachen --> Countdown : Erkennungsverfahren meldet Sturz
+    [*] --> Monitoring
+    Monitoring --> Countdown : Detector meldet Sturz
     Countdown --> Countdown : T-Zeile in den ersten ca. 2 s (ignoriert, Nachfedern)
-    Countdown --> Abgebrochen : T-Zeile nach der Sperrzeit
-    Countdown --> Notruf : Countdown (10 s) abgelaufen
-    Abgebrochen --> Ueberwachen : protokolliert als Fehlalarm
-    Notruf --> Ueberwachen : Reset am Stand (Knopf auf der Webseite)
+    Countdown --> Cancelled : T-Zeile nach der Sperrzeit
+    Countdown --> EmergencyCall : Countdown (10 s) abgelaufen
+    Cancelled --> Monitoring : protokolliert als Fehlalarm
+    EmergencyCall --> Monitoring : Reset am Stand (Knopf auf der Webseite)
 ```
 
-- **Ueberwachen:** Messwerte gehen ans Erkennungsverfahren, `T`-Zeilen werden ignoriert.
+- **Monitoring:** Messwerte gehen ans Detector, `T`-Zeilen werden ignoriert.
 - **Countdown:** Messwerte sind egal, nur `T`-Zeilen zählen (nach der Sperrzeit).
 
 **Zeitbasis:** Countdown und Sperrzeit mit dem `millis`-Wert aus den Messwerten rechnen; die Bibliothek ruft selbst keine Uhr auf. Dann verhält sich eine Datei auf dem PC wie live, und Tests laufen ohne Warten.
@@ -143,17 +143,17 @@ stateDiagram-v2
 
 | Ort | Inhalt |
 |---|---|
-| `include/sturz/`, `src/` | Bibliothek: alle Klassen ohne Arduino-Abhängigkeit und das Zerlegen einer Zeile |
-| `firmware/src/` | `SensorQuelle`, `WebMeldung`, Accesspoint, Webserver, `setup()`/`loop()` |
+| `include/fall/`, `src/` | Bibliothek: alle Klassen ohne Arduino-Abhängigkeit und das Zerlegen einer Zeile |
+| `firmware/src/` | `SensorSource`, `WebNotifier`, Accesspoint, Webserver, `setup()`/`loop()` |
 | `firmware/data/` | Webseite (HTML/JS), per LittleFS im Flash |
 | `app/main.cpp` | PC: Datei abspielen, Objekte erzeugen, Schleife |
-| `tests/` | dieselbe Bibliothek mit `DateiQuelle` und Dateien aus `data/` |
+| `tests/` | dieselbe Bibliothek mit `FileSource` und Dateien aus `data/` |
 
 ## Reihenfolge beim Bauen
 
 1. Zeile zerlegen + Tests
-2. `DateiQuelle`, `AufprallErkennung`
-3. `Alarmablauf` mit `KonsolenMeldung` (PC)
+2. `FileSource`, `ImpactDetector`
+3. `AlarmSequence` mit `ConsoleNotifier` (PC)
 4. Firmware: Accesspoint + einfache Webseite (früh, wegen WLAN-Reichweite)
-5. Firmware: `SensorQuelle`, Bibliothek einbinden, `WebMeldung` per WebSocket
-6. `PhasenErkennung`, `Protokoll`
+5. Firmware: `SensorSource`, Bibliothek einbinden, `WebNotifier` per WebSocket
+6. `PhaseDetector`, `Log`

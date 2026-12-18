@@ -2,18 +2,18 @@
 // Created by svebr on 17.12.2026.
 //
 
-#include "sturz/messwert.h"
-#include "sturz/zeile.h"
-#include "sturz/benachrichtigung.h"
-#include "sturz/messquelle.h"
-#include "sturz/erkennungsverfahren.h"
-#include "sturz/aufprallerkennung.h"
-#include "sturz/phasenerkennung.h"
-#include "sturz/dateiquelle.h"
-#include "sturz/protokoll.h"
-#include "sturz/alarmablauf.h"
-#include "sturz/fabrik.h"
-#include "sturz/zustand.h"
+#include "fall/measurement.h"
+#include "fall/line.h"
+#include "fall/notifier.h"
+#include "fall/source.h"
+#include "fall/detector.h"
+#include "fall/impactdetector.h"
+#include "fall/phasedetector.h"
+#include "fall/filesource.h"
+#include "fall/log.h"
+#include "fall/alarmsequence.h"
+#include "fall/factory.h"
+#include "fall/state.h"
 
 int main() {
     return 0;

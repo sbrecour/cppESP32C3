@@ -1,11 +1,11 @@
-// ESP-Check fuer die Bibliothek sturz (AP1, Schritt 8).
-// KI-Hinweis: Diese Datei hat Claude geschrieben (Go von Cedric am 17.12.2026).
+// ESP check for the fall library (AP1, step 8).
+// AI note: this file was written by Claude (go-ahead from Cedric on 17.12.2026).
 //
-// Prueft auf dem ESP32-C3:
-//   1. Alle Header der Bibliothek kompilieren mit dem ESP-Compiler.
-//   2. std::make_unique und Polymorphie ueber std::unique_ptr auf die Basisklasse.
-//   3. Exceptions (std::invalid_argument) werfen und fangen.
-//   4. Welche C++-Version der Compiler benutzt (__cplusplus).
+// Checks on the ESP32-C3:
+//   1. All library headers compile with the ESP compiler.
+//   2. std::make_unique and polymorphism via std::unique_ptr to the base class.
+//   3. Throwing and catching exceptions (std::invalid_argument).
+//   4. Which C++ version the compiler uses (__cplusplus).
 
 #include <Arduino.h>
 
@@ -13,47 +13,47 @@
 #include <stdexcept>
 #include <string>
 
-#include "sturz/alarmablauf.h"
-#include "sturz/aufprallerkennung.h"
-#include "sturz/benachrichtigung.h"
-#include "sturz/dateiquelle.h"
-#include "sturz/erkennungsverfahren.h"
-#include "sturz/fabrik.h"
-#include "sturz/messquelle.h"
-#include "sturz/messwert.h"
-#include "sturz/phasenerkennung.h"
-#include "sturz/protokoll.h"
-#include "sturz/zeile.h"
-#include "sturz/zustand.h"
+#include "fall/alarmsequence.h"
+#include "fall/impactdetector.h"
+#include "fall/notifier.h"
+#include "fall/filesource.h"
+#include "fall/detector.h"
+#include "fall/factory.h"
+#include "fall/source.h"
+#include "fall/measurement.h"
+#include "fall/phasedetector.h"
+#include "fall/log.h"
+#include "fall/line.h"
+#include "fall/state.h"
 
-// Eigene kleine Unterklasse: Die Rümpfe stehen direkt in der Klasse,
-// darum braucht der Linker keine .cpp (die der Bibliothek sind in AP1 noch leer).
-class TestVerfahren : public sturz::Erkennungsverfahren {
+// Small subclass of our own: the bodies are inside the class,
+// so the linker needs no .cpp (the library's are still empty in AP1).
+class TestDetector : public fall::Detector {
 public:
-    bool verarbeiten(const sturz::Messwert& m) override { return m.az > 2.0; }  // betrag() kommt erst in AP2
-    void zuruecksetzen() override {}
-    std::string name() const override { return "TestVerfahren"; }
+    bool process(const fall::Measurement& m) override { return m.az > 2.0; }  // magnitude() only comes in AP2
+    void reset() override {}
+    std::string name() const override { return "TestDetector"; }
 };
 
 void setup() {
     Serial.begin(115200);
-    delay(2000);  // USB-Seriell braucht kurz, sonst fehlt der Anfang im Monitor
+    delay(2000);  // USB serial needs a moment, otherwise the monitor misses the start
 
     Serial.println();
-    Serial.println("=== ESP-Check sturz (AP1) ===");
+    Serial.println("=== ESP-Check fall (AP1) ===");
 
-    // 4. C++-Version: 201703 = C++17, 202002 = C++20
+    // 4. C++ version: 201703 = C++17, 202002 = C++20
     Serial.print("__cplusplus = ");
     Serial.println(static_cast<long>(__cplusplus));
 
-    // 2. make_unique + Polymorphie
-    std::unique_ptr<sturz::Erkennungsverfahren> v = std::make_unique<TestVerfahren>();
-    sturz::Messwert m;
+    // 2. make_unique + polymorphism
+    std::unique_ptr<fall::Detector> v = std::make_unique<TestDetector>();
+    fall::Measurement m;
     m.az = 3.0;
     Serial.print("Verfahren: ");
     Serial.println(v->name().c_str());
-    Serial.print("verarbeiten -> ");
-    Serial.println(v->verarbeiten(m) ? "true (OK)" : "false (FEHLER)");
+    Serial.print("process -> ");
+    Serial.println(v->process(m) ? "true (OK)" : "false (FEHLER)");
 
     // 3. Exceptions
     try {
